@@ -1,0 +1,10 @@
+Changes made to github.com/jchv/go-webview2 for GrowRoute:
+- webview.go: Open() returns an error instead of exiting or returning nil; a failed window is removed without WM_QUIT.
+  New options: ClassName, Background, MinWidth/MinHeight (DPI scaled), BeforeShow, OnNavigate, OnNewWindow.
+  WM_DPICHANGED is handled, the browser is closed before its window, the status bar is off, the cursor is an arrow.
+- pkg/edge/chromium.go: every log.Fatal is gone; HRESULTs are read as 32 bit; startup fails after 60 s instead of
+  hanging; closing the window during startup is reported (ErrClosed); GetPermissionKind gets a pointer.
+- pkg/edge/navigation.go (new): NavigationStarting and NewWindowRequested events, Close().
+- pkg/edge/corewebview2.go: GetSettings judges by the HRESULT, not by the thread's last error.
+- webviewloader/module.go: WebView2Loader.dll is only looked up in System32, otherwise the embedded copy is used;
+  the version string pointer is a global; a load failure is reported on every call.

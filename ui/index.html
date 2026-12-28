@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="en" data-theme="dark" class="booting">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="token" content="__TOKEN__">
+<title>GrowRoute</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="style.css">
+<script src="app.js" defer></script>
+</head>
+<body>
+<div id="banner" class="banner" role="alert" hidden>
+  <p id="banner-text"></p>
+  <button id="banner-retry" class="btn" type="button">Try again</button>
+</div>
+
+<div class="columns">
+  <aside class="finder" aria-label="Find an item">
+    <div class="searchbox">
+      <svg class="ic" viewBox="0 0 16 16" aria-hidden="true"><path d="M7 2.5a4.5 4.5 0 1 0 0 9 4.5 4.5 0 0 0 0-9ZM10.4 10.4 14 14"/></svg>
+      <input id="q" type="text" role="combobox" aria-label="Search items" aria-controls="results" aria-expanded="true" aria-autocomplete="list" placeholder="Type an item name" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="80">
+      <kbd id="q-hint">Ctrl K</kbd>
+      <button id="q-clear" class="iconbtn" type="button" aria-label="Clear search" hidden><svg class="ic" viewBox="0 0 16 16" aria-hidden="true"><path d="m4 4 8 8M12 4l-8 8"/></svg></button>
+    </div>
+    <p id="list-title" class="list-title">Popular items</p>
+    <ul id="results" class="results" role="listbox" aria-labelledby="list-title"></ul>
+    <p id="list-empty" class="list-empty" hidden></p>
+  </aside>
+
+  <main id="detail" class="detail" tabindex="-1" aria-label="Item details">
+    <section id="welcome" class="welcome">
+      <h1>What do you want to get?</h1>
+      <p id="welcome-text">Type an item name on the left and click it.</p>
+      <ol class="hello">
+        <li><b>See the best way to get it</b> and what it costs</li>
+        <li><b>Find worlds selling it</b> with one button</li>
+        <li><b>Follow the steps</b> if making it is cheaper</li>
+      </ol>
+      <p class="note">WL = World Lock. 1 DL (Diamond Lock) = 100 WL. 1 BGL (Blue Gem Lock) = 100 DL.</p>
+      <div id="first-load" class="first-load" hidden>
+        <progress id="first-bar" max="100" value="0" aria-label="Loading prices"></progress>
+        <p id="first-text"></p>
+      </div>
+    </section>
+    <article id="item" class="item" hidden></article>
+  </main>
+</div>
+
+<footer class="status">
+  <p id="status-text" class="status-text">Starting</p>
+  <progress id="status-bar" max="100" value="0" aria-label="Updating prices" hidden></progress>
+  <button id="update-btn" class="flat update" type="button" hidden>Update available</button>
+  <button id="refresh" class="flat" type="button"><svg class="ic" viewBox="0 0 16 16" aria-hidden="true"><path d="M13 8a5 5 0 1 1-1.6-3.7M13 2v3h-3"/></svg>Refresh</button>
+  <button id="how-btn" class="flat" type="button" popovertarget="how">Help</button>
+  <button id="settings-btn" class="flat" type="button" popovertarget="settings">Settings</button>
+</footer>
+
+<div id="how" class="pop" popover role="dialog" aria-labelledby="how-h">
+  <h2 id="how-h">Help</h2>
+  <p>WL = World Lock. 1 DL = 100 WL. 1 BGL = 100 DL. "4 for 1 WL" means one World Lock buys four.</p>
+  <p>A price is the median asking price in recent trade ads. It is what sellers ask for, not what every buyer pays.</p>
+  <p>Tree yields and seeds from broken blocks are averages, so your harvest can come out higher or lower.</p>
+  <p>The suggestion also counts your work: every tree and every wait for a new harvest. Change how much under Settings.</p>
+  <p>Each line is rounded up to a whole World Lock, because you cannot pay part of one.</p>
+  <p><strong>Check the price in game before you trade.</strong></p>
+</div>
+
+<form id="settings" class="pop" popover role="dialog" aria-labelledby="set-h">
+  <h2 id="set-h">Settings</h2>
+  <fieldset>
+    <legend>Suggest the way that is</legend>
+    <div class="seg">
+      <label><input type="radio" name="goal" value="cheapest"><span>Cheapest</span></label>
+      <label><input type="radio" name="goal" value="balanced"><span>Balanced</span></label>
+      <label><input type="radio" name="goal" value="easiest"><span>Least work</span></label>
+    </div>
+  </fieldset>
+  <fieldset>
+    <legend>Theme</legend>
+    <div class="seg">
+      <label><input type="radio" name="theme" value="dark"><span>Dark</span></label>
+      <label><input type="radio" name="theme" value="light"><span>Light</span></label>
+    </div>
+  </fieldset>
+  <details class="fold"><summary>Advanced</summary>
+  <label class="field" for="s-bps"><span>Blocks broken per seed<small>How many blocks you break to get one seed, on average</small></span>
+    <input id="s-bps" type="number" min="1" max="50" step="0.5" required></label>
+  <fieldset>
+    <legend>Only suggest splicing if it saves at least</legend>
+    <label class="inline" for="s-pct"><input id="s-pct" type="number" min="0" max="95" step="1" required> %</label>
+    <span>and</span>
+    <label class="inline" for="s-wl"><input id="s-wl" type="number" min="0" max="100000" step="1" required> WL</label>
+  </fieldset>
+  </details>
+  <p id="s-note" class="s-note" role="status"></p>
+</form>
+
+<dialog id="update" class="updatebox" aria-labelledby="up-h">
+  <h2 id="up-h">Update available</h2>
+  <p id="up-text"></p>
+  <ul id="up-notes"></ul>
+  <p class="note">When the download is done, close GrowRoute and open the new file. Your settings are kept.</p>
+  <div class="up-row"><button id="up-later" class="btn" type="button">Later</button><button id="up-get" class="btn find main" type="button">Download update</button></div>
+</dialog>
+
+<div id="toast" class="toast" role="status" hidden></div>
+<div id="say" class="sr" role="status" aria-live="polite"></div>
+</body>
+</html>
