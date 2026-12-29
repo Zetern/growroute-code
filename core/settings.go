@@ -13,6 +13,18 @@ type Settings struct {
 	Theme         string  `json:"theme"`
 	// Goal is "cheapest", "balanced" or "easiest": how much a player's own work counts.
 	Goal string `json:"goal"`
+	// AutoJoin types a world's name into the game. The game's rules forbid macros, so it is off unless the
+	// user chooses it.
+	AutoJoin bool `json:"auto_join"`
+	// NoAuto stops the helpers from noticing by themselves. Ask lists the helpers that ask before they help;
+	// the others help at once.
+	NoAuto bool     `json:"no_auto"`
+	Ask    []string `json:"ask"`
+	// NoSound stops the beep at each new step. BigBox makes the box over the game larger.
+	NoSound bool `json:"no_sound"`
+	BigBox  bool `json:"big_box"`
+	// Phone is the ntfy channel that alerts go to; "" sends nothing.
+	Phone string `json:"phone"`
 }
 
 func defaultSettings() Settings {
@@ -43,6 +55,10 @@ func (s Settings) check() error {
 		return errors.New("the goal must be cheapest, balanced or easiest")
 	case s.Theme != "dark" && s.Theme != "light":
 		return errors.New("the theme must be dark or light")
+	case len(s.Ask) > len(AutoKinds):
+		return errors.New("too many helpers")
+	case s.Phone != "" && !rePhone.MatchString(s.Phone):
+		return errors.New("the phone channel name must be 12 to 64 letters, digits, - or _")
 	}
 	return nil
 }

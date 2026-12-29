@@ -166,8 +166,25 @@ func (a *App) Handler() http.Handler {
 	api.HandleFunc("GET /api/item", a.handleItem)
 	api.HandleFunc("GET /api/live", a.handleLive)
 	api.HandleFunc("GET /api/worlds", a.handleWorlds)
+	api.HandleFunc("GET /api/surgery", a.handleHelp)
+	api.HandleFunc("POST /api/surgery", a.handleHelp)
+	api.HandleFunc("GET /api/help/{id}", a.handleHelper)
+	api.HandleFunc("POST /api/help/{id}", a.handleHelper)
+	api.HandleFunc("GET /api/today", a.handleToday)
+	api.HandleFunc("POST /api/today", a.handleToday)
+	api.HandleFunc("POST /api/world", a.handleWorld)
+	api.HandleFunc("GET /api/tools", a.handleTools)
+	api.HandleFunc("POST /api/tools", a.handleTools)
+	api.HandleFunc("POST /api/worth", a.handleWorth)
+	api.HandleFunc("GET /api/profit", a.handleProfit)
+	api.HandleFunc("GET /api/crystals", a.handleCrystals)
+	api.HandleFunc("GET /api/pets", a.handlePets)
+	api.HandleFunc("GET /api/cooking", a.handleCooking)
+	api.HandleFunc("GET /api/auto", a.handleAuto)
+	api.HandleFunc("GET /api/farm", a.handleFarm)
 	api.HandleFunc("GET /api/settings", func(w http.ResponseWriter, r *http.Request) { writeJSON(w, 200, a.currentSettings()) })
 	api.HandleFunc("POST /api/settings", a.handleSaveSettings)
+	api.HandleFunc("POST /api/phone", a.handlePhoneTest)
 	api.HandleFunc("POST /api/open", a.handleOpen)
 	api.HandleFunc("/api/", func(w http.ResponseWriter, r *http.Request) { fail(w, 404, "unknown request") })
 	files := http.FileServerFS(a.cfg.UIFS)
@@ -325,6 +342,7 @@ func (a *App) handleSaveSettings(w http.ResponseWriter, r *http.Request) {
 	a.settings = set
 	a.mu.Unlock()
 	a.save("settings.json", set)
+	a.applyAuto()
 	writeJSON(w, 200, set)
 }
 
@@ -350,4 +368,29 @@ func (a *App) handleOpen(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	writeJSON(w, 200, map[string]bool{"ok": true})
+}
+
+// handleHelp reports on the surgery help, and switches it on or off with POST.
+func (a *App) handleHelp(w http.ResponseWriter, r *http.Request) {
+	tool := a.cfg.Surgery
+	if tool == nil {
+		fail(w, 501, "this help only works on Windows")
+		return
+	}
+	if r.Method == http.MethodPost {
+		var body struct {
+			On     bool   `json:"on"`
+			Corner string `json:"corner"`
+		}
+		if json.NewDecoder(r.Body).Decode(&body) != nil || (body.Corner != "" && !SurgeryCorner(body.Corner)) {
+			fail(w, 400, "the setting could not be read")
+			return
+		}
+		if err := tool.Set(body.On, body.Corner); err != nil {
+			fail(w, 500, "the help could not start: "+err.Error())
+			return
+		}
+	}
+	on, game, corner, view := tool.State()
+	writeJSON(w, 200, map[string]any{"on": on, "game": game, "corner": corner, "view": view})
 }

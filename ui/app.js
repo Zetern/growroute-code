@@ -48,7 +48,7 @@
   const PATHS = {
     out: 'M9 3h4v4M13 3 7.5 8.5M11 9.5V13H3V5h3.5',
     back: 'M9.5 3.5 5 8l4.5 4.5',
-    minus: 'M4 8h8', plus: 'M4 8h8M8 4v8',
+    close: 'm4 4 8 8M12 4l-8 8', minus: 'M4 8h8', plus: 'M4 8h8M8 4v8',
   };
   function svg(name) {
     const ns = 'http://www.w3.org/2000/svg';
@@ -141,12 +141,36 @@
       return;
     }
     if (seq !== searchSeq) return;
+    list = withExtras(text, list);
     const prev = keepActive && S.list[S.active] && S.list[S.active].name;
     S.list = list; S.searched = text;
     S.active = prev ? list.findIndex((r) => r.name === prev) : (text && list.length ? 0 : -1);
     $('list-title').textContent = text ? (list.length >= LIMIT ? 'Best ' + LIMIT + ' matches' : plural(list.length, 'match', 'matches')) : 'Popular items';
     renderList(keepActive);
     if (!list.length) emptyList(text ? 'Nothing matches "' + text + '". Check the spelling or try one word of the name.' : 'Items appear here once prices have loaded.');
+  }
+  // Besides items, the search finds the app's own pages and tools, and offers to go to a world.
+  const PAGES = [
+    ['tab-today', 'Today', 'Daily quests and what to do today'], ['tab-guides', 'Guides', 'How to do quests and events'],
+    ['tab-help', 'Game help', 'Help over the game: surgery, villains, trades and more'], ['tab-pets', 'Pet battles', 'Battle pets, abilities, elements and cooldowns'],
+  ];
+  function places() {
+    const tool = (k, title, sub) => ({ extra: 'page', name: title, sub, go: () => { $('tab-more').click(); openTool(k); } });
+    return [...PAGES.map(([id, title, sub]) => ({ extra: 'page', name: title, sub, go: () => $(id).click() })),
+      ...HELP.map(([k, title, sub]) => ({ extra: 'page', name: title, sub, go: () => { showTool('help'); openHelp(k); } })), ...KIT.map(([k, title, sub]) => tool(k, title, sub))];
+  }
+  function withExtras(text, list) {
+    const warp = /^\/warp\s+/i.test(text), words = text.toLowerCase().replace(/^\/warp\s+/, '').split(/\s+/).filter(Boolean);
+    if (!words.length) return list;
+    const name = words.join('').toUpperCase(), world = /^[A-Z0-9]{2,24}$/.test(name) && words.length === 1 && { extra: 'world', name };
+    if (warp) return world ? [world] : [];
+    const found = places().filter((p) => words.every((w) => (p.name + ' ' + p.sub).toLowerCase().includes(w))).slice(0, 3);
+    const out = [...found, ...list];
+    if (world) {
+      // An item that starts with the text comes first; otherwise the world does.
+      if (list.some((r) => r.name.toUpperCase().replace(/\s+/g, '').startsWith(name))) out.push(world); else out.unshift(world);
+    }
+    return out;
   }
   function emptyList(text) {
     S.list = []; S.active = -1;
@@ -159,6 +183,13 @@
     const ul = $('results'), top = ul.scrollTop;
     $('list-empty').hidden = true;
     ul.replaceChildren(...S.list.map((r, i) => {
+      if (r.extra) {
+        const world = r.extra === 'world';
+        return h('li', { class: 'row extra', role: 'option', id: 'opt' + i, 'aria-selected': 'false', onclick: () => { S.active = i; pick(); } },
+          h('span', { class: 'tile mark', 'aria-hidden': 'true' }, world ? '→' : '★'),
+          h('span', { class: 'row-name' }, world ? 'Go to world ' + r.name : r.name, h('small', null, world ? (S.settings && S.settings.auto_join ? 'Joins it in Growtopia' : 'Shows /warp ' + r.name + ' over the game') : r.sub)),
+          h('span', { class: 'row-end' }));
+      }
       return h('li', { class: 'row', role: 'option', id: 'opt' + i, 'aria-selected': 'false', onclick: () => { S.active = i; pick(); } },
         tile(r.icon, r.name),
         h('span', { class: 'row-name' }, r.name),
@@ -173,7 +204,7 @@
     [...$('results').children].forEach((el, i) => {
       const on = i === S.active;
       el.classList.toggle('active', on);
-      el.setAttribute('aria-selected', String(!!S.want && S.list[i].name === S.want.name));
+      el.setAttribute('aria-selected', String(!!S.want && !S.list[i].extra && S.list[i].name === S.want.name));
       if (on) {
         q.setAttribute('aria-activedescendant', el.id);
         if (scroll) el.scrollIntoView({ block: 'nearest' });
@@ -184,10 +215,13 @@
   function pick() {
     const r = S.list[S.active];
     if (!r) return;
+    if (r.extra === 'world') { goWorld(r.name); return; }
+    if (r.extra) { r.go(); return; }
     openItem(r.name, 1);
     q.select();
   }
   function queryChanged() {
+    if (document.querySelector('.columns').hidden) showTool('items');
     $('q-clear').hidden = !q.value; $('q-hint').hidden = !!q.value;
     clearTimeout(searchTimer);
     searchTimer = setTimeout(runSearch, 80);
@@ -217,6 +251,7 @@
     if ((e.key.toLowerCase() === 'k' && (e.ctrlKey || e.metaKey)) || (e.key === '/' && !typing)) {
       e.preventDefault();
       document.querySelectorAll('.pop:popover-open').forEach((p) => p.hidePopover());
+      if (document.querySelector('.columns').hidden) showTool('items');
       q.focus(); q.select();
     } else if (e.key === 'ArrowLeft' && e.altKey && S.back.length) {
       e.preventDefault(); goBack();
@@ -566,21 +601,64 @@
   }
   // Only runs when the button is pressed, so it costs nothing in the background.
   const worlds = new Map();
-  async function findWorlds() {
+  // Worlds the player found sold out stay hidden for this item for six hours.
+  const EMPTY_FOR = 6 * 3600e3;
+  function emptyWorlds() {
+    let all = {};
+    try { all = JSON.parse(localStorage.getItem('gr-empty') || '{}') || {}; } catch (e) { all = {}; }
+    const now = Date.now();
+    for (const k of Object.keys(all)) if (!(now - all[k] < EMPTY_FOR)) delete all[k];
+    return all;
+  }
+  function markEmpty(item, world) {
+    const all = emptyWorlds();
+    all[item + '|' + world] = Date.now();
+    try { localStorage.setItem('gr-empty', JSON.stringify(all)); } catch (e) { /* private mode */ }
+    keepFocus(renderWorlds);
+    toast(world + ' hidden for 6 hours.');
+  }
+  // While the list is on screen, it looks again every minute, so new ads come in by themselves.
+  let worldsTimer;
+  function keepWorldsFresh() {
+    clearTimeout(worldsTimer);
+    worldsTimer = setTimeout(() => {
+      const st = S.item && worlds.get(S.item.name);
+      if (st && !st.loading && document.visibilityState === 'visible' && !document.querySelector('.columns').hidden) findWorlds(true);
+      else if (st) keepWorldsFresh();
+    }, 60000);
+  }
+  async function findWorlds(quiet) {
     const name = S.item.name, had = worlds.get(name);
     if (had && had.loading) return;
-    worlds.set(name, { ...had, loading: true });
+    worlds.set(name, { ...had, loading: !quiet || !had, refreshing: true });
     keepFocus(renderWorlds);
     let out;
     try { out = await api(itemUrl('worlds', { name, qty: 1 })); } catch (e) { out = { ...had, error: 'The ads could not be read: ' + e.message }; }
-    worlds.set(name, { ...out, loading: false });
+    worlds.set(name, { ...out, loading: false, refreshing: false });
     if (S.item && S.item.name === name) {
       keepFocus(renderWorlds);
-      say(plural(arr(out.offers).length, 'world') + ' found');
+      if (quiet !== true) say(plural(arr(out.offers).length, 'world') + ' found');
+      keepWorldsFresh();
     }
   }
-  async function copyWorld(world) {
-    try { await navigator.clipboard.writeText(world); toast('Copied ' + world); } catch { toast('Could not copy. The world is ' + world); }
+  // The name appears over the game; the player types it. Programs that press keys are against the game's rules.
+  let goingTimer;
+  function showGoing(world) {
+    clearTimeout(goingTimer);
+    $('going').hidden = !world;
+    $('going-name').textContent = '/warp ' + world;
+    $('going-join').hidden = !!(S.settings && S.settings.auto_join);
+    if (world) goingTimer = setTimeout(() => showGoing(''), 120000);
+  }
+  async function goWorld(world) {
+    try { const r = await api('world', { name: world }); if (r && r.joined) toast('Going to ' + world + '.'); else showGoing(world); } catch (e) { toast(e.status === 409 ? e.message + '. The world is ' + world : 'Could not show it: ' + e.message); }
+  }
+  $('going-join').addEventListener('click', () => { showGoing(''); $('risk').showModal(); });
+  $('going-hide').addEventListener('click', () => { showGoing(''); api('world', { name: '' }).catch(() => {}); });
+  function agoText(o) {
+    if (!(o.minutes >= 0)) return dayText(o.day);
+    const m = o.minutes;
+    return m < 1 ? 'Posted just now' : m < 60 ? 'Posted ' + m + ' min ago' : 'Posted ' + Math.floor(m / 60) + ' h ago';
   }
   function dayText(day) {
     const t = Date.parse(day + ' UTC');
@@ -591,20 +669,21 @@
   function renderWorlds() {
     const it = S.item, cur = currentRoute(), buying = !cur || cur.id === 'buy', slot = buying ? 'worlds' : 'worlds2';
     put(buying ? 'worlds2' : 'worlds');
-    const st = worlds.get(it.name), list = arr(st && st.offers);
+    const st = worlds.get(it.name), hidden = emptyWorlds(), all = arr(st && st.offers), list = all.filter((o) => !hidden[it.name + '|' + o.world]);
     const button = h('button', { class: 'btn find' + (st ? '' : ' main'), type: 'button', 'data-k': 'worlds', 'aria-disabled': String(!!(st && st.loading)), onclick: findWorlds },
-      st && st.loading ? 'Looking through the ads…' : st ? 'Look again' : 'Find worlds selling ' + it.name);
+      st && st.loading ? 'Looking through the ads…' : st && st.refreshing ? 'Checking…' : st ? 'Look again' : 'Find worlds selling ' + it.name);
     if (!st) { put(slot, h('div', { class: 'findrow' }, button, h('span', { class: 'note' }, buying ? 'From recent Discord ads' : 'If you would rather just buy it'))); return; }
     put(slot, h('section', { class: 'block worlds', 'aria-label': 'Worlds selling it' },
       h('div', { class: 'findrow' }, h('h3', null, 'Worlds selling it'), button),
       st.error && h('p', { class: 'note' }, st.error),
-      list.length > 0 && h('ul', { class: 'worldlist' }, list.map((o) => h('li', null,
-        h('button', { type: 'button', 'data-k': 'wo' + o.world, title: 'Copy the world name', 'aria-label': 'Copy world name ' + o.world + ', ' + o.price_text, onclick: () => copyWorld(o.world) },
-          h('b', null, o.world), h('span', { class: 'world-day' }, dayText(o.day)),
+      list.length > 0 && h('ul', { class: 'worldlist' }, list.map((o) => h('li', { class: o.minutes >= 0 && o.minutes < 60 ? 'fresh' : null },
+        h('button', { type: 'button', 'data-k': 'wo' + o.world, title: 'Show this name over the game', 'aria-label': 'Go to world ' + o.world + ', ' + o.price_text + ', ' + agoText(o), onclick: () => goWorld(o.world) },
+          h('b', null, o.world), h('span', { class: 'world-day' }, agoText(o) + (o.posts > 1 ? ' · ' + o.posts + ' ads in 24 h' : '')),
           o.suspicious && h('span', { class: 'world-odd' }, 'Suspiciously cheap'),
-          h('span', { class: 'shop-total' }, nice(o.price_text)))))),
-      !list.length && !st.loading && !st.error && h('p', { class: 'note' }, 'None of the latest sell ads names a world.'),
-      st.checked_at && h('p', { class: 'note' }, 'Cheapest first. Click a world to copy its name, then check the price there, as ads can be wrong or out of date.' +
+          h('span', { class: 'shop-total' }, nice(o.price_text))),
+        h('button', { class: 'textlink world-empty', type: 'button', 'data-k': 'we' + o.world, 'aria-label': o.world + ' is sold out, hide it', onclick: () => markEmpty(it.name, o.world) }, 'Sold out')))),
+      !list.length && !st.loading && !st.error && h('p', { class: 'note' }, all.length ? 'You marked every world sold out. New ads come in by themselves.' : 'No sell ad from the last day names a world.'),
+      st.checked_at && h('p', { class: 'note' }, 'Newest first, from the last 24 hours; it looks again every minute. Click a world and its name appears over the game. Press Sold out to hide a world for 6 hours.' +
         (st.no_world > 0 ? ' ' + plural(st.no_world, 'more ad') + (st.no_world === 1 ? ' names' : ' name') + ' no world.' : ''))));
   }
   function renderWays() {
@@ -633,6 +712,596 @@
   /* ---------- status ---------- */
   // Pops up once per start; "Later" leaves a button at the bottom.
   let offered = '';
+  // ---- surgery and villain help ----
+  const TOOLS = ['items', 'help', 'more', 'today', 'guides', 'pets', 'surgery', 'villains'];
+  function helper(path, p, group, start, shown, root = document) {
+    let timer = 0, on = false;
+    const el = (n) => root.querySelector('#' + p + '-' + n);
+    const corners = [...root.querySelectorAll(`[name=${group}]`)];
+    function render(s) {
+      on = s.on;
+      if (el('dot')) el('dot').hidden = !s.on;
+      el('toggle').textContent = s.on ? 'Turn off' : 'Turn on';
+      el('toggle').classList.toggle('main', !s.on);
+      const v = s.view;
+      const live = s.on && v.found;
+      const label = (v.label || '').toLowerCase();
+      el('card').classList.toggle('live', live);
+      el('card').classList.toggle('urgent', live && v.advice.urgent);
+      el('label').textContent = !live ? 'Status' : label ? label[0].toUpperCase() + label.slice(1) : v.advice.urgent ? 'Do this now' : 'Next step';
+      el('tool').textContent = live ? v.advice.tool : !s.on ? 'Off' : s.game ? 'Ready' : 'Growtopia is not open';
+      el('why').textContent = live ? v.advice.why : !s.on ? 'Nothing is being read.'
+        : s.game ? start : 'Start the game and I will find it.';
+      el('facts').textContent = live ? v.facts : '';
+      if (v.text || !s.on) el('text').textContent = v.text || 'Nothing yet.';
+      for (const r of corners) r.checked = r.value === s.corner;
+    }
+    async function poll() {
+      clearTimeout(timer);
+      if (!shown()) return;
+      try { render(await api(path)); } catch (e) { el('why').textContent = e.message; }
+      if (on && !document.hidden) timer = setTimeout(poll, 1000);
+    }
+    async function set(want) {
+      try { render(await api(path, { on: want, corner: corners.find((r) => r.checked).value })); } catch (e) { toast(e.message); }
+      poll();
+    }
+    el('toggle').addEventListener('click', () => set(!on));
+    for (const r of corners) r.addEventListener('change', () => set(on));
+    document.addEventListener('visibilitychange', poll);
+    return poll;
+  }
+  const pollSurgery = helper('surgery', 'sg', 'corner', 'Go to the game and start a surgery.', () => !$('surgery').hidden);
+  const pollVillains = helper('help/villains', 'vf', 'vcorner', 'Go to the game and touch a crime.', () => !$('villains').hidden);
+  function showTool(name) {
+    for (const n of TOOLS) {
+      (n === 'items' ? document.querySelector('.columns') : $(n)).hidden = n !== name;
+      const tab = $('tab-' + n), mine = n === name || (n === 'help' && (name === 'surgery' || name === 'villains'));
+      if (tab) tab.setAttribute('aria-pressed', String(mine));
+    }
+    if (name === 'help') openHelp('');
+    if (name === 'surgery') pollSurgery();
+    if (name === 'villains') pollVillains();
+    if (name === 'today') pollToday();
+    if (name === 'pets') { findPets(); $('pet-q').focus(); }
+    if (name === 'guides') openGuide('');
+    if (name === 'more') openTool('');
+    if (name === 'items') q.focus();
+  }
+  for (const n of TOOLS) if ($('tab-' + n)) $('tab-' + n).addEventListener('click', () => showTool(n));
+  document.querySelectorAll('.to-help').forEach((b) => b.addEventListener('click', () => showTool('help')));
+  // ---- pet battles ----
+  let petTimer, petSeq = 0;
+  async function findPets() {
+    const seq = ++petSeq, text = $('pet-q').value.trim();
+    let r;
+    try { r = await api('pets?q=' + encodeURIComponent(text)); } catch (e) { $('pet-count').textContent = 'Could not load the pets: ' + e.message; return; }
+    if (seq !== petSeq) return;
+    const pets = arr(r.pets), chart = Object.entries(r.chart || {});
+    $('pet-chart').textContent = chart.length ? 'Elements: ' + chart.map(([a, b]) => a + ' beats ' + b).join(', ') + '. Worked out from ability texts, not confirmed.' : '';
+    $('pet-count').textContent = text ? (pets.length ? (pets.length >= 60 ? 'Best 60 matches' : plural(pets.length, 'pet', 'pets')) : 'No pet matches "' + text + '".') : 'All ' + (r.total || pets.length) + ' battle pets (showing ' + pets.length + ')';
+    $('pet-list').replaceChildren(...pets.map((p) => h('li', null,
+      tile(p.icon, p.name),
+      h('div', null,
+        h('b', null, p.name), ' ', h('span', { class: 'note' }, arr(p.elements).join(', ')),
+        ...arr(p.abilities).map((a) => h('p', null, h('b', null, a.name), ' · ' + (a.element || '') + (a.cooldown ? ' · ' + a.cooldown + ' s cooldown' : ' · always on') + (a.effect ? ' · ' + a.effect : ''))),
+        p.obtain && h('p', { class: 'note' }, p.obtain)),
+      h('span', { class: 'row-price' }, isNum(p.worth) ? (p.rough ? 'about ' : '') + wl(p.worth) : ''))));
+  }
+  $('pet-q').addEventListener('input', () => { clearTimeout(petTimer); petTimer = setTimeout(findPets, 120); });
+  $('vf-guide').addEventListener('click', () => { showTool('guides'); openGuide('villains'); });
+
+  // ---- guides ----
+  let guideList = null;
+  async function loadGuides() {
+    if (!guideList) guideList = await (await fetch('/guides.json')).json();
+    return guideList;
+  }
+  function goItem(name, qty) { showTool('items'); openItem(name, qty || 1); }
+  // [[Name]] opens an item; a number right before it is how many.
+  function rich(text) {
+    return text.split(/\[\[(.*?)\]\]/).map((part, i, all) => {
+      if (i % 2 === 0) return part;
+      const n = /([\d,]+) $/.exec(all[i - 1]);
+      return h('button', { class: 'textlink', type: 'button', onclick: () => goItem(part, n ? Number(n[1].replace(/,/g, '')) : 1) }, part);
+    });
+  }
+  async function openGuide(id) {
+    let all;
+    try { all = await loadGuides(); } catch { toast('The guides could not be opened.'); return; }
+    const g = all.find((x) => x.id === id);
+    $('gd-list').hidden = !!g; $('gd-one').hidden = !g;
+    if (!g) {
+      const groups = [...new Set(all.map((x) => x.group))];
+      $('gd-list').replaceChildren(h('h1', null, 'Guides'), ...groups.flatMap((name) => [h('h2', null, name),
+        h('ul', { class: 'cards' }, all.filter((x) => x.group === name).map((x) => h('li', null,
+          h('button', { type: 'button', onclick: () => openGuide(x.id) }, h('b', null, x.title), h('span', null, x.sum)))))]));
+      return;
+    }
+    $('gd-one').replaceChildren(h('button', { class: 'flat back', type: 'button', onclick: () => openGuide('') }, svg('back'), h('span', null, 'All guides')),
+      h('h1', null, g.title), ...g.body.map((b) => b.p ? h('p', null, rich(b.p))
+        : b.steps ? h('ol', { class: 'g-steps' }, b.steps.map((s) => h('li', null, rich(s))))
+        : b.list ? h('ul', { class: 'g-list' }, b.list.map((s) => h('li', null, rich(s))))
+        : h('table', null, h('thead', null, h('tr', null, b.head.map((c) => h('th', { scope: 'col' }, c)))), h('tbody', null, b.rows.map((row) => h('tr', null, row.map((c) => h('td', null, rich(c)))))))),
+      g.id === 'villains' && h('button', { class: 'btn find main', type: 'button', onclick: () => showTool('villains') }, 'Open Villain help'),
+      g.id === 'crystals' && h('button', { class: 'btn find main', type: 'button', onclick: () => { showTool('more'); openTool('crystals'); } }, 'Open the crystal list'),
+      g.id === 'surgery' && h('button', { class: 'btn find main', type: 'button', onclick: () => showTool('surgery') }, 'Open Surgery help'),
+      h('p', { class: 'note g-src' }, 'Facts from the Growtopia Wiki, last updated by its writers in February 2026. The game may have changed since.'));
+    $('guides').scrollTop = 0;
+  }
+  const guideButton = (id, text) => h('button', { class: 'btn', type: 'button', onclick: async () => { showTool('guides'); await openGuide(id); } }, text || 'How to');
+
+  // ---- today ----
+  const DAILY = [['daily', 'Daily quest', 'Bring two kinds of items to Crazy Jim: 1 Growtoken', 'daily'], ['goals', 'All three life goals', 'Awesomeness and prizes', 'daily'],
+    ['role', 'First role quest', 'Type /roles in chat: 1 Growtoken', 'roles'], ['challenge', 'Daily challenge', 'Two hours, one hour later each day', 'challenge']];
+  const BONUS = [['Gem bonus', 5, 'gems'], ['Fish bonus', 10, 'fishing'], ['Surgery bonus', 15, 'surgery'], ['Geiger bonus', 20, 'geiger'], ['Villain bonus', 25, 'villains'], ['Growtoken bonus', 30, 'growtokens'],
+    ['Lobster bonus', 35, 'lobster'], ['Wolfworld bonus', 40, 'wolfworld'], ['Pet battle bonus', 45, 'bonuses'], ['Chemsynth bonus', 50, 'chemsynth'], ['Cooking bonus', 55, 'cooking'], ['Life goals bonus', 60, 'daily'], ['Mega bonus', 65, 'bonuses']];
+  let todayTimer = 0, reading = false, todaySeen = '';
+  const costs = new Map();
+  async function costOf(name, qty, el) {
+    const key = lastPrices + '|' + name + '|' + qty;
+    if (!costs.has(key)) costs.set(key, api(itemUrl('item', { name, qty })).then((it) => arr(it.routes)[it.recommended]).catch(() => null));
+    const r = await costs.get(key);
+    el.textContent = r ? r.title + ', ' + (r.total_wl > 0 ? 'about ' + wl(r.total_wl) : 'free') : 'No price known';
+  }
+  async function change(body) {
+    try { renderToday(await api('today', body)); return true; } catch (e) { toast(e.message.charAt(0).toUpperCase() + e.message.slice(1)); return false; }
+  }
+  function tick(id, title, sub, guide, on) {
+    return h('li', null, h('label', null, h('input', { type: 'checkbox', checked: on, onchange: (e) => change({ do: 'tick', id, on: e.target.checked }) }), h('span', null, h('b', null, title), sub && h('small', null, sub))), guideButton(guide));
+  }
+  function questRow(x) {
+    const cost = x.item && !x.done ? h('span', { class: 'q-cost' }, 'Checking the price') : null;
+    const left = Math.max(1, x.need - x.have);
+    if (cost) costOf(x.item, clampQty(left), cost);
+    return h('li', { class: x.done ? 'done' : '' },
+      h('label', null, h('input', { type: 'checkbox', checked: x.done, 'aria-label': 'Done: ' + x.text, onchange: (e) => change({ do: 'done', id: x.id, on: e.target.checked }) }),
+        h('span', null, h('b', null, x.text), !x.done && h('small', null, cost || x.tip))),
+      h('div', { class: 'q-do' }, x.have > 0 && !x.done && h('span', { class: 'q-num' }, num(x.have) + ' of ' + num(x.need)),
+        !x.done && x.item && h('button', { class: 'btn', type: 'button', onclick: () => goItem(x.item, left) }, 'Get it'),
+        !x.done && x.guide && guideButton(x.guide),
+        h('button', { class: 'iconbtn', type: 'button', title: 'Remove', 'aria-label': 'Remove ' + x.text, onclick: () => change({ do: 'remove', id: x.id }) }, svg('close'))),
+      x.have > 0 && !x.done && h('progress', { max: x.need, value: x.have, 'aria-label': 'Progress' }));
+  }
+  function eventsOn(day) {
+    const d = Number(day.slice(8)), m = Number(day.slice(5, 7)), out = [];
+    if (d === 28) out.push(['Today', 'Night Of The Comet: Comet Dust appears in worlds']);
+    else if (d < 28 && d >= 21) out.push(['In ' + plural(28 - d, 'day'), 'Night Of The Comet']);
+    if (d >= 7 && d <= 11) out.push(['Now', 'The Grand Tournament, for pet battlers']);
+    else if (d < 7) out.push(['In ' + plural(7 - d, 'day'), 'The Grand Tournament, for pet battlers']);
+    const big = { 1: 'Anniversary Week', 2: "Valentine's Week", 3: "St. Patrick's Week", 4: 'Easter Week', 5: 'Cinco De Mayo Week', 6: 'SummerFest', 7: 'SummerFest', 8: 'Player Appreciation Week', 9: 'Harvest Festival', 10: 'Halloween', 11: 'Thanksgiving Week', 12: 'WinterFest' }[m];
+    out.push(['Usually this month', big]);
+    return out;
+  }
+  function renderToday(t) {
+    reading = t.reading;
+    $('td-dot').hidden = !reading;
+    $('td-read').textContent = reading ? 'Stop reading' : 'Read my quests';
+    $('td-read').classList.toggle('main', !reading);
+    $('td-hint').textContent = !reading ? 'Turn this on, then open your quests in the game. They are added here by themselves, with the quickest way for each.'
+      : t.game ? 'Reading. Open Crazy Jim (dial 12345), or Goals & Quests on your wrench menu.' : 'Reading. Growtopia is not open yet.';
+    const mins = Math.max(0, Math.round((Date.parse(t.next) - Date.now()) / 60000));
+    $('td-reset').textContent = 'New day in ' + (mins >= 60 ? Math.floor(mins / 60) + ' h ' : '') + (mins % 60) + ' min';
+    const seen = JSON.stringify([t.day, t.quests, t.ticks, lastPrices]);
+    if (seen === todaySeen) return; // keeps the focus where it is
+    todaySeen = seen;
+    $('td-events').replaceChildren(...eventsOn(t.day).map(([when, what]) => h('p', null, h('b', null, when), ' ' + what)));
+    $('td-quests').replaceChildren(...[...t.quests].sort((a, b) => a.done - b.done).map(questRow));
+    $('td-daily').replaceChildren(...DAILY.map(([id, title, sub, guide]) => tick(id, title, sub, guide, t.ticks[id])));
+    $('td-bonus').replaceChildren(...BONUS.map(([title, need, guide]) => tick('b' + need, title, 'From ' + need + '% Awesomeness', guide, t.ticks['b' + need])));
+    $('td-bonus-h').textContent = 'Daily bonuses (' + BONUS.filter((b) => t.ticks['b' + b[1]]).length + ' of ' + BONUS.length + ')';
+  }
+  async function pollToday() {
+    clearTimeout(todayTimer);
+    if ($('today').hidden || document.hidden) return;
+    try { renderToday(await api('today')); } catch { /* the banner tells */ }
+    todayTimer = setTimeout(pollToday, reading ? 1500 : 30000);
+  }
+  $('td-read').addEventListener('click', async () => { await change({ do: 'read', on: !reading }); pollToday(); });
+  $('td-add').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    if ($('td-text').value.trim() && await change({ do: 'add', id: $('td-text').value })) $('td-text').value = '';
+  });
+  document.addEventListener('visibilitychange', pollToday);
+
+  // ---- tools ----
+  // Help over the game that lives on the Tools page: id, title, line in the list, what it does, note, how to begin.
+  const LIVE = [
+    ['trade', 'Live trade check', 'Is it fair? Shown before you say yes', 'Turn it on, then trade as usual. The first window has only pictures, so there it warns you when the deal changes. On the last screen, before Do The Trade!, it adds up both sides and says if it is fair.', 'It never accepts or presses anything, and it can\'t price worlds. It can misread, so always look at the items yourself.', 'Go to the game and open a trade.'],
+    ['synth', 'Chemsynth help', 'Which tool to use on which tank', 'Turn it on, then start a synthesis. Keep all ten tanks on the screen. It shows the next tool and rings the tank; use it when the lid of that tank lights up.', 'It never presses anything. It can misread colours, so check the tank before you use a tool.', 'Go to the game and start a synthesis.'],
+    ['star', 'Startopia help', 'Which star tool to use next', 'Turn it on, then start a star voyage. It knows the tool order of every mission and shows the next one, and warns you when the ship, crew or reputation gets low.', 'It never presses anything. It counts the steps from what it reads, so if you turn it on mid-mission, check the step it shows.', 'Go to the game and start a star voyage.'],
+    ['cook', 'Cooking help', 'When to add each ingredient', 'Turn it on and cook on Low heat. From the box over the oven it works out the recipe, counts down to the next ingredient and tells you when to punch.', 'It never presses anything. The times are from the wiki for Low heat. If it guesses the wrong recipe, check the list below.', 'Go to the game and put the first ingredient in an oven.'],
+    ['shop', 'Shop scanner', 'Is this vending machine a good deal?', 'Turn it on, then stand at a vending machine or open it. It compares the price with what others ask.', 'It never buys anything. The usual price comes from trade ads, so treat it as a guide.', 'Go to the game and stand at a vending machine.'],
+  ];
+  const livePages = {};
+  const secs = (n) => (n >= 60 ? Math.floor(n / 60) + ' min ' + (n % 60 ? Math.round(n % 60) + ' s' : '') : Math.round(n) + ' s').trim();
+  async function cookList(el) {
+    if (el.querySelector('.recipes')) return;
+    let r;
+    try { r = await api('cooking'); } catch { return; }
+    const list = h('ul', { class: 'petlist' }), find = h('input', { type: 'search', placeholder: 'Find a recipe or ingredient', 'aria-label': 'Find a recipe', maxlength: 40 });
+    const show = () => {
+      const w = find.value.toLowerCase().split(/\s+/).filter(Boolean);
+      list.replaceChildren(...arr(r.recipes).filter((x) => w.every((s) => (x.name + ' ' + x.steps.map((p) => p.item).join(' ')).toLowerCase().includes(s))).map((x) => h('li', null, h('span'), h('div', null,
+        h('b', null, x.name),
+        ...x.steps.map((p) => h('p', null, (p.at < 0 ? 'Any time' : 'At ' + secs(p.at)) + ': ' + (p.count > 1 ? p.count + ' × ' : '') + p.item + (p.note ? ' (' + p.note + ')' : ''))),
+        h('p', null, h('b', null, 'Punch at ' + secs(x.punch))), x.note && h('p', { class: 'note' }, x.note)), h('span'))));
+    };
+    find.addEventListener('input', show);
+    el.append(h('section', { class: 'recipes' }, h('h2', null, 'Recipes (times on Low)'), h('div', { class: 'searchbox' }, find), list));
+    show();
+  }
+  function livePage([id, title, , text, noteText, start]) {
+    if (!livePages[id]) {
+      const p = 'lv' + id, group = id + 'corner';
+      const el = h('div', null, lead(title, text), h('button', { id: p + '-toggle', class: 'btn find main', type: 'button' }, 'Turn on'),
+        h('section', { id: p + '-card', class: 'sg-card', 'aria-live': 'polite' }, h('p', { id: p + '-label', class: 'sg-label' }), h('p', { id: p + '-tool', class: 'sg-tool' }), h('p', { id: p + '-why' }), h('p', { id: p + '-facts', class: 'note' })),
+        h('fieldset', { class: 'sg-corner' }, h('legend', null, 'Where the box sits in the game'), h('div', { class: 'seg' }, [['top-left', 'Top left'], ['top-right', 'Top right'], ['bottom-left', 'Bottom left'], ['bottom-right', 'Bottom right']].map(([v, t], i) => h('label', null, h('input', { type: 'radio', name: group, value: v, checked: i === 0 }), h('span', null, t))))),
+        h('p', { class: 'note' }, 'It only looks at the Growtopia window while it is on. Pictures stay on this PC and are not saved. ' + noteText),
+        h('details', { class: 'fold' }, h('summary', null, 'Wrong advice? See what it read'), h('p', { id: p + '-text', class: 'sg-text' })));
+      livePages[id] = { el, poll: helper('help/' + id, p, group, start, () => el.isConnected && !$('help').hidden, el) };
+    }
+    $('hp-body').replaceChildren(livePages[id].el);
+    if (id === 'cook') cookList(livePages[id].el);
+    livePages[id].poll();
+  }
+  const KIT = [
+    ['profit', 'Profit finder', 'What to grow and sell right now'],
+    ['trade', 'Trade check', 'Is this trade fair? Add up both sides'],
+    ['alerts', 'Price alerts', 'Get a message when a price is right'],
+    ['timers', 'Timers', 'Trees and providers that are ready'],
+    ['farm', 'Farm planner', 'Blocks, seeds and XP from your trees'],
+    ['crystals', 'Crystals', 'What five crystals make, and if it pays'],
+    ['own', 'My stuff', 'What everything you own is worth'],
+    ['locks', 'Lock calculator', 'WL, DL and BGL, and price times amount'],
+  ];
+  let kit = '', kitTimer = 0, readyCount = 0, clockGap = 0;
+  const kept = {}; // what was typed, by tool
+  const btn = (text, onclick, main) => h('button', { class: 'btn' + (main ? ' find main' : ''), type: 'button', onclick }, text);
+  const removeBtn = (name, onclick) => h('button', { class: 'iconbtn', type: 'button', 'aria-label': 'Remove ' + name, title: 'Remove', onclick }, svg('close'));
+  const lead = (title, text) => [h('h1', null, title), h('p', { class: 'sg-lead' }, text)];
+  const itemLink = (name) => h('button', { class: 'textlink', type: 'button', onclick: () => goItem(name) }, name);
+  const body = (...kids) => $('tl-body').replaceChildren(...kids.flat().filter(Boolean));
+  const field = (label, input, cls) => h('label', { class: 'tl-field' + (cls ? ' ' + cls : '') }, h('span', null, label), input);
+  const numberBox = (value, o) => h('input', Object.assign({ type: 'number', min: '1', max: '1000000', step: '1', value, required: true }, o));
+  function choice(options, value, onchange) {
+    const s = h('select', { onchange: () => onchange(s.value) }, options.map(([v, t]) => h('option', { value: v }, t)));
+    s.value = value;
+    return s;
+  }
+  function showReady(n) {
+    readyCount = n || 0;
+    $('tl-dot').hidden = !readyCount;
+    $('tl-dot').textContent = ' ' + readyCount + ' ready';
+  }
+
+  // A text box that finds items while typing. pick gets the full name.
+  let pickers = 0;
+  function picker(placeholder, pick, value) {
+    const id = 'pick' + (++pickers);
+    let list = [], at = -1, seq = 0;
+    const ul = h('ul', { id, class: 'pickmenu', role: 'listbox', hidden: true });
+    const input = h('input', { type: 'text', role: 'combobox', 'aria-expanded': 'false', 'aria-controls': id, 'aria-autocomplete': 'list', 'aria-label': placeholder, placeholder, autocomplete: 'off', spellcheck: 'false', maxlength: '80', value: value || '' });
+    const mark = () => {
+      [...ul.children].forEach((li, i) => li.setAttribute('aria-selected', String(i === at)));
+      if (at >= 0) { input.setAttribute('aria-activedescendant', id + '-' + at); ul.children[at].scrollIntoView({ block: 'nearest' }); } else input.removeAttribute('aria-activedescendant');
+    };
+    const show = (on) => { ul.hidden = !on; input.setAttribute('aria-expanded', String(on)); };
+    const take = (name) => { seq++; input.value = name; show(false); pick(name, input); };
+    input.addEventListener('input', async () => {
+      const mine = ++seq, text = input.value.trim();
+      if (!text) { show(false); return; }
+      try { list = await api('search?limit=8&q=' + encodeURIComponent(text)); } catch { return; }
+      if (mine !== seq) return;
+      at = list.length ? 0 : -1;
+      ul.replaceChildren(...list.map((it, i) => h('li', { id: id + '-' + i, role: 'option', onmousedown: (e) => { e.preventDefault(); take(it.name); } }, tile(it.icon, it.name), h('span', null, it.name))));
+      show(list.length > 0); mark();
+    });
+    input.addEventListener('keydown', (e) => {
+      if (ul.hidden) return;
+      if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { at = (at + (e.key === 'ArrowDown' ? 1 : list.length - 1)) % list.length; mark(); e.preventDefault(); }
+      else if (e.key === 'Enter' && at >= 0) { e.preventDefault(); take(list[at].name); }
+      else if (e.key === 'Escape') { show(false); e.stopPropagation(); }
+    });
+    input.addEventListener('blur', () => show(false));
+    return { box: h('div', { class: 'picker' }, input, ul), input };
+  }
+  async function toolChange(b) {
+    try { return await api('tools', b); } catch (e) { toast(e.message[0].toUpperCase() + e.message.slice(1) + '.'); return null; }
+  }
+  async function toolGet(path) {
+    try { return await api(path); } catch (e) { toast(e.message[0].toUpperCase() + e.message.slice(1) + '.'); return null; }
+  }
+
+  function openTool(id) {
+    clearTimeout(kitTimer);
+    kit = id;
+    $('tl-list').hidden = !!id; $('tl-one').hidden = !id;
+    if (!id) {
+      const cards = (list) => h('ul', { class: 'cards' }, list.map(([k, title, sub]) => h('li', null,
+        h('button', { type: 'button', onclick: () => openTool(k) }, h('b', null, title), h('span', null, sub)))));
+      $('tl-list').replaceChildren(h('h1', null, 'Tools'), h('p', { class: 'sg-lead' }, 'Calculators and lists. For help over the game, see Game help.'), cards(KIT));
+      return;
+    }
+    body();
+    SHOW[id]();
+    $('more').scrollTop = 0;
+  }
+  $('tl-back').addEventListener('click', () => openTool(''));
+
+  // ---- game help: everything that helps over the game, and the noticing ----
+  const HELP = [
+    ['surgery', 'Surgery', 'Which tool to use next'], ['villains', 'Villain fights', 'Which card to pick and play'],
+    ['trade', 'Trades', 'Is it fair? Warns when the deal changes'], ['shop', 'Vending machines', 'Is the price good?'],
+    ['synth', 'Chemsynth', 'Which tool on which tank'], ['star', 'Startopia', 'Which star tool next'], ['cook', 'Cooking', 'When to add each ingredient'],
+  ];
+  const STATE = { helping: 'Helping now', asking: 'Asking in the game', muted: 'Quiet for now', watching: '' };
+  let helpTimer;
+  async function openHelp(id) {
+    clearTimeout(helpTimer);
+    $('hp-list').hidden = !!id; $('hp-one').hidden = !id;
+    if (id === 'surgery' || id === 'villains') { showTool(id); return; }
+    if (id) { livePage(LIVE.find((x) => x[0] === id)); $('help').scrollTop = 0; return; }
+    let a;
+    try { a = await api('auto'); } catch (e) { $('hp-list').replaceChildren(h('h1', null, 'Game help'), h('p', null, e.message)); return; }
+    if ($('help').hidden || !$('hp-one').hidden) return;
+    const ask = arr(a.ask), save = async (next) => {
+      try { S.settings = await api('settings', Object.assign({}, S.settings, next)); } catch (e) { toast('Not saved: ' + e.message); }
+      openHelp('');
+    };
+    const states = a.states || {};
+    const busy = HELP.filter(([k]) => states[k] === 'helping' || states[k] === 'asking').length;
+    $('hp-dot').hidden = !busy; $('hp-dot').textContent = ' ' + busy + ' on';
+    $('hp-list').replaceChildren(
+      h('h1', null, 'Game help'),
+      h('p', { class: 'sg-lead' }, a.on ? 'GrowRoute watches the Growtopia window. When it sees one of these, it starts helping in a box over the game and beeps at each new step. You still press everything yourself.' : 'Noticing is off. Open one below to turn it on by hand.'),
+      h('div', { class: 'hp-switch' }, h('b', null, a.on ? 'Noticing is on' : 'Noticing is off'), a.on && !a.game ? h('span', { class: 'note' }, 'Growtopia is not open') : null,
+        h('button', { class: 'btn' + (a.on ? '' : ' main'), type: 'button', onclick: () => save({ no_auto: a.on }) }, a.on ? 'Turn off' : 'Turn on')),
+      h('div', { class: 'hp-style' },
+        h('span', null, 'Beep at each new step'), h('div', { class: 'seg small', role: 'group', 'aria-label': 'Beep at each new step' },
+          h('button', { type: 'button', 'aria-pressed': String(!!a.sound), onclick: () => !a.sound && save({ no_sound: false }) }, 'On'),
+          h('button', { type: 'button', 'aria-pressed': String(!a.sound), onclick: () => a.sound && save({ no_sound: true }) }, 'Off')),
+        h('span', null, 'Box in the game'), h('div', { class: 'seg small', role: 'group', 'aria-label': 'Box size' },
+          h('button', { type: 'button', 'aria-pressed': String(!a.big), onclick: () => a.big && save({ big_box: false }) }, 'Normal'),
+          h('button', { type: 'button', 'aria-pressed': String(!!a.big), onclick: () => !a.big && save({ big_box: true }) }, 'Large'))),
+      h('ul', { class: 'hp-rows' }, HELP.map(([k, title, sub]) => {
+        const on = !ask.includes(k), st = STATE[states[k]] || '';
+        return h('li', null,
+          h('button', { class: 'hp-open', type: 'button', onclick: () => openHelp(k) }, h('b', null, title), h('span', null, sub)),
+          st ? h('span', { class: 'hp-state' + (states[k] === 'helping' ? ' live' : '') }, st) : h('span'),
+          a.on ? h('div', { class: 'seg small', role: 'group', 'aria-label': title + ': ask first or help at once' },
+            h('button', { type: 'button', 'aria-pressed': String(!on), onclick: () => on && save({ ask: [...ask, k] }) }, 'Ask first'),
+            h('button', { type: 'button', 'aria-pressed': String(on), onclick: () => !on && save({ ask: ask.filter((x) => x !== k) }) }, 'Help at once')) : h('span'));
+      })),
+      h('p', { class: 'note' }, 'It only looks at the game while Growtopia is in front, and pictures are not saved. With Ask first, the box asks Help, Always or Not now; Not now keeps that helper quiet until its screen has been gone for a minute.'));
+    helpTimer = setTimeout(() => { if (!$('help').hidden && $('hp-one').hidden) openHelp(''); }, 2000);
+  }
+  $('hp-back').addEventListener('click', () => openHelp(''));
+
+  const SHOW = {
+    profit() {
+      const v = kept.profit = kept.profit || { trees: 100, budget: '', hours: '168' };
+      const out = h('div', { 'aria-live': 'polite' });
+      let seq = 0;
+      const load = async () => {
+        const mine = ++seq, trees = Number(v.trees);
+        if (!(trees >= 1 && trees <= 10000) || Number(v.budget) < 0) return;
+        const list = await toolGet('profit?trees=' + Math.round(trees) + '&budget=' + Math.round(Number(v.budget) || 0) + '&hours=' + v.hours);
+        if (!list || mine !== seq) return;
+        out.replaceChildren(list.length ? h('ol', { class: 'tl-rows' }, list.map((p) => h('li', null, tile(p.icon, p.name),
+          h('div', null, h('b', null, itemLink(p.name)), h('span', null, p.how), h('span', { class: 'note' }, 'Costs ' + wl(p.cost) + ' · about ' + num(p.blocks) + ' to sell · grows ' + dur(p.grow) + ' · ' + p.sellers + ' people sell it')),
+          h('strong', { class: 'gain' }, '+' + wl(p.profit))))) : h('p', { class: 'note' }, S.status && !S.status.prices_at ? 'Prices are still loading.' : 'Nothing pays with these limits. Allow a longer wait or a higher budget.'));
+      };
+      let wait;
+      const soon = () => { clearTimeout(wait); wait = setTimeout(load, 300); };
+      body(lead('Profit finder', 'Buy the seeds, grow the trees, sell the harvest. It counts on selling 20% under the asking price.'),
+        h('div', { class: 'tl-form' },
+          field('Trees', numberBox(v.trees, { max: '10000', oninput: (e) => { v.trees = e.target.value; soon(); } })),
+          field('Most to spend, in WL', numberBox(v.budget, { placeholder: 'No limit', required: false, oninput: (e) => { v.budget = e.target.value; soon(); } })),
+          field('Longest wait', choice([['1', '1 hour'], ['24', '1 day'], ['72', '3 days'], ['168', '1 week'], ['720', '30 days'], ['0', 'Any']], v.hours, (x) => { v.hours = x; load(); }))),
+        out, h('p', { class: 'note' }, 'Harvests are averages, and prices come from trade ads. Sell a few first to see if people really buy. Clothes are left out.'));
+      load();
+    },
+
+    trade() {
+      const sides = kept.trade = kept.trade || [[], []];
+      const out = h('p', { class: 'verdict', role: 'status' });
+      const boxes = [0, 1].map((s) => {
+        const list = h('ul', { class: 'tl-rows' }), sum = h('p', { class: 'tl-sum' });
+        const p = picker(s ? 'Add what you get' : 'Add what you give', (name, input) => {
+          const old = sides[s].find((x) => x.name === name);
+          if (old) old.qty++; else sides[s].push({ name, qty: 1 });
+          input.value = ''; load();
+        });
+        return { s, list, sum, el: h('section', null, h('h2', null, s ? 'You get' : 'You give'), p.box, list, sum) };
+      });
+      let seq = 0;
+      async function load(only) {
+        const mine = ++seq;
+        const ask = (s) => api('worth', { items: sides[s].map((x) => ({ name: x.name, qty: Math.min(1e6, Math.max(1, Math.round(Number(x.qty)) || 1)) })) });
+        let both;
+        try { both = await Promise.all([ask(0), ask(1)]); } catch (e) { toast(e.message); return; }
+        if (mine !== seq) return;
+        boxes.forEach((b, s) => {
+          b.sum.textContent = sides[s].length ? 'Together ' + (both[s].total ? wl(both[s].total) : '0 WL') + (both[s].unknown ? ' + ' + plural(both[s].unknown, 'item') + ' without a price' : '') : 'Nothing yet';
+          if (only) { [...b.list.children].forEach((li, i) => { li.lastChild.previousSibling.textContent = isNum(both[s].lines[i].unit) ? wl(both[s].lines[i].total) : 'No price'; }); return; }
+          b.list.replaceChildren(...both[s].lines.map((l, i) => h('li', null, tile(l.icon, l.name),
+            h('div', null, h('b', null, l.name), h('span', { class: 'note' }, (isNum(l.unit) ? each(l.unit) : 'Not in recent ads') + (l.rough ? ' · rough price' : ''))),
+            numberBox(l.qty, { 'aria-label': 'How many ' + l.name, oninput: (e) => { sides[s][i].qty = e.target.value; load(true); } }),
+            h('strong', null, isNum(l.unit) ? wl(l.total) : 'No price'),
+            removeBtn(l.name, () => { sides[s].splice(i, 1); load(); }))));
+        });
+        const [give, get] = both.map((x) => x.total), diff = get - give, most = Math.max(give, get);
+        const empty = !sides[0].length || !sides[1].length, unknown = both[0].unknown + both[1].unknown;
+        out.className = 'verdict' + (empty || unknown ? '' : Math.abs(diff) <= most * 0.1 ? ' ok' : diff > 0 ? ' good' : ' bad');
+        out.textContent = empty ? 'Add something to both sides.' : unknown ? 'I can’t judge this: ' + plural(unknown, 'item') + ' without a price.'
+          : Math.abs(diff) <= most * 0.1 ? 'About fair' + (Math.abs(diff) >= 0.5 ? ', ' + wl(Math.abs(diff)) + (diff > 0 ? ' in your favour.' : ' against you.') : '.')
+            : diff > 0 ? 'Good for you by ' + wl(diff) + '. If it looks too good, check the items twice.' : 'You lose ' + wl(-diff) + '.';
+      }
+      body(lead('Trade check', 'Add what both sides put in. Locks count too: add World Lock, Diamond Lock or Blue Gem Lock.'), out, h('div', { class: 'tl-two' }, boxes.map((b) => b.el)),
+        btn('Clear both', () => { sides[0].length = sides[1].length = 0; load(); }),
+        h('p', { class: 'note' }, 'Prices are what sellers ask in trade ads. Read the items in the game’s trade window again before you accept: scammers swap look-alikes at the last moment.'));
+      load();
+    },
+
+    async alerts() {
+      const v = kept.alerts = kept.alerts || { name: '', wl: '', below: 'below' };
+      const now = h('p', { class: 'note' }), list = h('ul', { class: 'tl-rows' });
+      const price = numberBox(v.wl, { min: '0.001', step: 'any', oninput: (e) => { v.wl = e.target.value; } });
+      const look = async (name) => { const r = await toolGet('item?qty=1&name=' + encodeURIComponent(name)); if (r && v.name === name) now.textContent = r.market ? 'It is ' + nice(r.market.price_text) + ' now.' : 'There is no price for it now. You get a message when one appears.'; };
+      const p = picker('Which item?', (name) => { v.name = name; look(name); price.focus(); }, v.name);
+      p.input.addEventListener('input', () => { v.name = p.input.value; now.textContent = ''; });
+      const draw = (t) => { showReady(countReady(t)); list.replaceChildren(...t.alerts.map((a) => h('li', { class: a.told ? 'ready' : '' }, tile(a.icon, a.name),
+        h('div', null, h('b', null, itemLink(a.name)), h('span', { class: 'note' }, (a.below ? 'At or under ' : 'At or over ') + each(a.wl) + ' · now ' + (isNum(a.now) ? each(a.now) : 'no price'))),
+        a.told && h('strong', { class: 'gain' }, 'Reached'),
+        removeBtn(a.name, async () => { const r = await toolChange({ do: 'unalert', id: a.id }); if (r) draw(r); })))); };
+      body(lead('Price alerts', 'Choose an item and a price. When it gets there, a message shows here and over the game.'),
+        h('form', { class: 'tl-form', onsubmit: async (e) => {
+          e.preventDefault();
+          const r = await toolChange({ do: 'alert', name: v.name, wl: Number(v.wl), below: v.below === 'below' });
+          if (r) { v.name = v.wl = p.input.value = price.value = now.textContent = ''; draw(r); p.input.focus(); }
+        } }, field('Item', p.box, 'wide'), field('Tell me when it is', choice([['below', 'at or under'], ['above', 'at or over']], v.below, (x) => { v.below = x; })), field('WL for one', price), h('button', { class: 'btn find main', type: 'submit' }, 'Add')),
+        now, list, h('p', { class: 'note' }, 'For 200 for 1 WL, type 0.005. Prices update by themselves while GrowRoute is open.'));
+      p.input.focus();
+      again(draw, 15000);
+    },
+
+    async timers() {
+      const own = h('input', { type: 'text', maxlength: '40', placeholder: 'What is it for?', 'aria-label': 'What is it for?' });
+      const hours = numberBox(1, { min: '0', max: '1440', 'aria-label': 'Hours' }), mins = numberBox(0, { min: '0', max: '59', 'aria-label': 'Minutes' });
+      const list = h('ul', { class: 'tl-rows' }), prov = h('div', { class: 'chips' });
+      let last = '';
+      const draw = (t) => {
+        clockGap = Date.parse(t.now) - Date.now();
+        showReady(countReady(t));
+        const key = JSON.stringify([t.timers, t.timers.map((x) => Date.parse(x.at) <= Date.parse(t.now))]);
+        if (key !== last) {
+          last = key;
+          list.replaceChildren(...t.timers.map((x) => {
+            const done = Date.parse(x.at) <= Date.parse(t.now);
+            return h('li', { class: done ? 'ready' : '' }, tile(x.icon, x.label), h('div', null, h('b', null, x.label), h('span', { class: 'left', 'data-from': x.start, 'data-at': x.at }), !done && h('progress', { max: '1', value: '0', 'aria-label': x.label })),
+              done && btn('Start again', async () => act({ do: 'again', id: x.id })), removeBtn(x.label, async () => act({ do: 'untimer', id: x.id })));
+          }));
+          if (!t.timers.length) list.replaceChildren(h('li', { class: 'note' }, 'No timers yet.'));
+        }
+        if (!prov.children.length) prov.replaceChildren(...t.providers.map((x) => btn(x.name + ', ' + dur(x.sec), async () => act({ do: 'provider', name: x.name }))));
+        clocks();
+      };
+      const act = async (b) => { const r = await toolChange(b); if (r) draw(r); return r; };
+      const p = picker('Which trees did you plant?', async (name, input) => { if (await act({ do: 'trees', name })) input.value = ''; });
+      body(lead('Timers', 'Start one when you plant or collect. When it is ready, you hear a sound and a message shows over the game.'), list,
+        h('h2', null, 'Trees'), p.box, h('h2', null, 'Providers'), prov, h('h2', null, 'Your own'),
+        h('form', { class: 'tl-form', onsubmit: async (e) => { e.preventDefault(); if (await act({ do: 'timer', name: own.value, minutes: Number(hours.value) * 60 + Number(mins.value) })) own.value = ''; } },
+          field('Name', own, 'wide'), field('Hours', hours), field('Minutes', mins), h('button', { class: 'btn', type: 'submit' }, 'Start')),
+        h('p', { class: 'note' }, 'GrowRoute must be open to ring. If it was closed, it tells you when you open it. Growing times are worked out from rarity, so a few special trees can differ.'));
+      again(draw, 1000);
+    },
+
+    farm() {
+      const v = kept.farm = kept.farm || { name: '', trees: 200 };
+      const out = h('div', { 'aria-live': 'polite' });
+      let wait;
+      const load = async () => {
+        if (!v.name || !(v.trees >= 1)) return;
+        const f = await toolGet('farm?name=' + encodeURIComponent(v.name) + '&qty=' + Math.round(v.trees));
+        if (!f) { out.replaceChildren(); return; }
+        const facts = [['Grows in', dur(f.grow)], ['Harvest', 'about ' + num(f.blocks) + ' ' + f.name], ['Seeds back', 'about ' + num(f.seeds) + ' if you break them all'],
+          isNum(f.xp) && ['XP', 'about ' + num(f.xp) + ' for harvesting and breaking'], isNum(f.points) && ['Rarity points', num(f.points) + ' for planting or harvesting quests'],
+          isNum(f.seed_cost) && ['Seeds cost', wl(f.seed_cost)], isNum(f.block_worth) && ['Harvest is worth', wl(f.block_worth) + ' at asking prices']].filter(Boolean);
+        out.replaceChildren(h('dl', { class: 'tl-facts' }, facts.flatMap(([a, b]) => [h('dt', null, a), h('dd', null, b)])),
+          btn('Planted them? Start a timer', async () => { if (await toolChange({ do: 'trees', name: f.name })) openTool('timers'); }, true));
+      };
+      const p = picker('Which tree?', (name) => { v.name = name; load(); }, v.name);
+      body(lead('Farm planner', 'See what a round of trees gives before you plant it.'),
+        h('div', { class: 'tl-form' }, field('Tree', p.box, 'wide'), field('How many trees', numberBox(v.trees, { max: '10000', oninput: (e) => { v.trees = Number(e.target.value); clearTimeout(wait); wait = setTimeout(load, 300); } }))), out);
+      if (v.name) load(); else p.input.focus();
+    },
+
+    async crystals() {
+      const have = kept.crystals = kept.crystals || [0, 0, 0, 0, 0];
+      const r = await toolGet('crystals');
+      if (!r || kit !== 'crystals') return;
+      const COLOR = ['Red', 'Green', 'Blue', 'White', 'Black'];
+      const chosen = h('div', { class: 'gems' }), out = h('ul', { class: 'tl-rows' }), title = h('p', { class: 'tl-sum', role: 'status' });
+      const dots = (need) => h('span', { class: 'dots', role: 'img', 'aria-label': need.map((n, i) => n && n + ' ' + COLOR[i]).filter(Boolean).join(', ') }, need.flatMap((n, i) => Array.from({ length: n }, () => h('i', { class: 'g' + i }))));
+      const draw = () => {
+        const sum = have.reduce((a, b) => a + b, 0);
+        chosen.replaceChildren(...COLOR.map((c, i) => h('div', null, h('button', { class: 'btn gem', type: 'button', disabled: sum >= 5, 'aria-label': 'Add a ' + c + ' Crystal', onclick: () => { have[i]++; draw(); } }, h('i', { class: 'g' + i }), c + (have[i] ? ' × ' + have[i] : '')))),
+          btn('Clear', () => { have.fill(0); draw(); }));
+        const fits = r.recipes.filter((x) => x.need.every((n, i) => n >= have[i]));
+        const gain = (x) => (isNum(x.cost) && isNum(x.worth) ? x.worth - x.cost : -1e9);
+        fits.sort((a, b) => gain(b) - gain(a));
+        title.textContent = !sum ? 'Everything you can make, best profit first' : !fits.length ? 'These crystals make nothing. Take one off.' : sum === 5 ? 'This makes' : 'You can still make ' + plural(fits.length, 'thing');
+        out.replaceChildren(...fits.map((x) => h('li', null, tile(x.icon, x.name), h('div', null, h('b', null, itemLink(x.name), x.gives > 1 ? ' × ' + x.gives : ''), dots(x.need),
+          h('span', { class: 'note' }, (isNum(x.cost) ? 'Crystals ' + wl(x.cost) : 'No price for the crystals') + ' · ' + (isNum(x.worth) ? 'sells for ' + wl(x.worth) : 'no price to sell') + (x.rough ? ' · rough price' : ''))),
+          gain(x) > 0 && h('strong', { class: 'gain' }, '+' + wl(gain(x))))));
+      };
+      body(lead('Crystals', 'Tap the crystals you have on the tile, in any order, to see what they can become.'), chosen, title, out,
+        h('p', { class: 'note' }, 'List from the Growtopia Wiki. You also need blocks with the right chi around the crystals.'), btn('How to do the chi part', async () => { showTool('guides'); await openGuide('crystals'); }));
+      draw();
+    },
+
+    async own() {
+      const sum = h('p', { class: 'big' }), change = h('p', { class: 'note' }), list = h('ul', { class: 'tl-rows' });
+      const qty = numberBox(1, { 'aria-label': 'How many' });
+      let last = '';
+      const draw = (t) => {
+        const o = t.own;
+        sum.textContent = o.total ? wl(o.total) : '0 WL';
+        const before = o.days.length > 1 ? o.days[0] : null, d = before ? o.total - before.wl : 0;
+        change.textContent = (o.unknown ? plural(o.unknown, 'item') + ' without a price. ' : '') + (before ? (Math.abs(d) < 0.5 ? 'The same as on ' : (d > 0 ? 'Up ' : 'Down ') + wl(Math.abs(d)) + ' since ') + before.day + '.' : '');
+        const key = JSON.stringify(o.lines);
+        if (key === last || list.contains(document.activeElement) && document.activeElement.tagName === 'INPUT') return;
+        last = key;
+        list.replaceChildren(...o.lines.map((l) => h('li', null, tile(l.icon, l.name), h('div', null, h('b', null, itemLink(l.name)), h('span', { class: 'note' }, (isNum(l.unit) ? each(l.unit) : 'Not in recent ads') + (l.rough ? ' · rough price' : ''))),
+          numberBox(l.qty, { 'aria-label': 'How many ' + l.name, onchange: async (e) => { e.target.blur(); const r = await toolChange({ do: 'own', name: l.name, qty: Math.round(Number(e.target.value)) || 1 }); last = ''; if (r) draw(r); } }),
+          h('strong', null, isNum(l.unit) ? wl(l.total) : 'No price'),
+          removeBtn(l.name, async () => { const r = await toolChange({ do: 'own', name: l.name, qty: 0 }); if (r) draw(r); }))));
+      };
+      const p = picker('Add an item', async (name, input) => { const r = await toolChange({ do: 'own', name, qty: Math.round(Number(qty.value)) || 1 }); if (r) { input.value = ''; qty.value = 1; draw(r); } });
+      body(lead('My stuff', 'Add your locks and items. The value follows the prices, and stays on this PC.'), sum, change,
+        h('div', { class: 'tl-form' }, field('How many', qty), field('Item', p.box, 'wide')), list);
+      again(draw, 15000);
+    },
+
+    locks() {
+      const v = kept.locks = kept.locks || { bgl: '', dl: '', wl: '', price: '', per: 'wl', qty: '' };
+      const all = h('p', { class: 'big' }), more = h('p', { class: 'note' }), cost = h('p', { class: 'big' });
+      const draw = () => {
+        const n = (Number(v.bgl) || 0) * 10000 + (Number(v.dl) || 0) * 100 + (Number(v.wl) || 0);
+        all.textContent = n > 0 ? wl(n) : '0 WL';
+        more.textContent = num(n) + ' WL = ' + num(n / 100) + ' DL = ' + num(n / 10000) + ' BGL';
+        const q = Number(v.qty) || 0, p = Number(v.price) || 0;
+        cost.textContent = q > 0 && p > 0 ? wl(Math.ceil((v.per === 'wl' ? q * p : q / p) - 1e-7)) : '0 WL';
+      };
+      const box = (k, label) => field(label, numberBox(v[k], { min: '0', max: '1000000000', step: 'any', required: false, placeholder: '0', oninput: (e) => { v[k] = e.target.value; draw(); } }));
+      body(lead('Lock calculator', '100 World Locks make a Diamond Lock. 100 Diamond Locks make a Blue Gem Lock.'),
+        h('div', { class: 'tl-form' }, box('bgl', 'BGL'), box('dl', 'DL'), box('wl', 'WL')), all, more,
+        h('h2', null, 'What do I pay?'), h('div', { class: 'tl-form' }, box('qty', 'How many'), box('price', 'Price'), field('The price is', choice([['wl', 'WL for each'], ['per', 'items per WL']], v.per, (x) => { v.per = x; draw(); }))), cost);
+      draw();
+    },
+  };
+
+  const countReady = (t) => t.timers.filter((x) => Date.parse(x.at) <= Date.parse(t.now)).length + t.alerts.filter((a) => a.told).length;
+  function clocks() {
+    const now = Date.now() + clockGap;
+    for (const el of document.querySelectorAll('#tl-body .left')) {
+      const from = Date.parse(el.dataset.from), at = Date.parse(el.dataset.at), left = (at - now) / 1000;
+      el.textContent = left <= 0 ? 'Ready' : (left < 60 ? Math.ceil(left) + ' s' : dur(left)) + ' left';
+      const bar = el.parentNode.querySelector('progress');
+      if (bar) bar.value = Math.min(1, Math.max(0, (now - from) / (at - from)));
+    }
+  }
+  // Reads the lists now and then while a tool is open.
+  async function again(draw, every) {
+    const mine = kit;
+    clearTimeout(kitTimer);
+    if (!document.hidden && !$('more').hidden) {
+      try { const t = await api('tools'); if (kit === mine) draw(t); } catch { /* the banner tells */ }
+    }
+    if (kit === mine) { clearTimeout(kitTimer); kitTimer = setTimeout(() => again(draw, every), every); }
+  }
+
   function offerUpdate(u, version) {
     $('update-btn').hidden = !u;
     if (!u || offered === u.version) return;
@@ -655,6 +1324,7 @@
     if (st) {
       S.status = st;
       offerUpdate(st.update, st.version);
+      showReady(st.ready);
       const first = lastPrices === undefined, changed = st.prices_at !== lastPrices;
       lastPrices = st.prices_at;
       if ((!first && changed) || wasDown || (was && was.phase === 'loading' && st.phase !== 'loading')) {
@@ -719,11 +1389,26 @@
     if (!s) return;
     $('s-bps').value = s.blocks_per_seed; $('s-pct').value = s.min_saving_pct; $('s-wl').value = s.min_saving_wl;
     document.querySelectorAll('input[name=theme]').forEach((r) => { r.checked = r.value === themeOf(s); });
+    setJoin(!!s.auto_join);
+    $('s-phone').value = s.phone || '';
     document.querySelectorAll('input[name=goal]').forEach((r) => { r.checked = r.value === (s.goal || 'balanced'); });
   }
   let saveTimer;
   const form = $('settings');
   form.addEventListener('submit', (e) => e.preventDefault());
+  // Typing into the game is a macro, which its rules forbid, so it starts only after the player has read that.
+  const setJoin = (type) => { form.querySelector(`input[name=join][value=${type ? 'type' : 'show'}]`).checked = true; };
+  document.querySelector('input[name=join][value=type]').addEventListener('input', (e) => {
+    if (S.settings && S.settings.auto_join) return;
+    e.stopPropagation(); setJoin(false);
+    $('risk').showModal();
+  });
+  $('risk-no').addEventListener('click', () => $('risk').close());
+  $('risk-yes').addEventListener('click', async () => {
+    $('risk').close();
+    const next = Object.assign({}, S.settings, { auto_join: true });
+    try { await api('settings', next); S.settings = next; setJoin(true); toast('On. Press a world to go there.'); } catch (e) { toast('Not saved: ' + e.message); }
+  });
   form.addEventListener('input', () => {
     const theme = form.querySelector('input[name=theme]:checked');
     if (theme) document.documentElement.dataset.theme = theme.value;
@@ -732,15 +1417,33 @@
     $('s-note').textContent = '';
     saveTimer = setTimeout(async () => {
       const next = { blocks_per_seed: Number($('s-bps').value), min_saving_pct: Number($('s-pct').value), min_saving_wl: Number($('s-wl').value), theme: theme ? theme.value : 'dark',
+        auto_join: form.querySelector('input[name=join]:checked').value === 'type', phone: $('s-phone').value.trim(),
         goal: (form.querySelector('input[name=goal]:checked') || { value: 'balanced' }).value };
       const old = S.settings;
       try {
         await api('settings', next);
-        S.settings = next;
+        S.settings = Object.assign({}, old, next);
         $('s-note').textContent = 'Saved';
         if (S.want && (!old || ['blocks_per_seed', 'min_saving_pct', 'min_saving_wl', 'goal'].some((k) => old[k] !== next[k]))) loadItem();
       } catch (e) { $('s-note').textContent = 'Not saved: ' + e.message; }
     }, 300);
+  });
+  $('s-phone-new').addEventListener('click', () => {
+    const b = new Uint8Array(12); crypto.getRandomValues(b);
+    $('s-phone').value = 'growroute-' + Array.from(b, (x) => 'abcdefghijkmnpqrstuvwxyz23456789'[x % 32]).join('');
+    form.dispatchEvent(new Event('input'));
+  });
+  $('s-phone-test').addEventListener('click', async () => {
+    const v = $('s-phone').value.trim();
+    if (!v) { $('s-note').textContent = 'Make or type a channel name first.'; return; }
+    clearTimeout(saveTimer);
+    try {
+      await api('settings', Object.assign({}, S.settings, { phone: v }));
+      S.settings = Object.assign({}, S.settings, { phone: v });
+      $('s-note').textContent = 'Sending…';
+      await api('phone', {});
+      $('s-note').textContent = 'Sent. It should be on your phone in a few seconds.';
+    } catch (e) { $('s-note').textContent = 'Not sent: ' + e.message; }
   });
   form.addEventListener('toggle', (e) => { if (e.newState === 'open') { $('s-note').textContent = ''; fillSettings(); } });
 

@@ -23,8 +23,9 @@ type Config struct {
 	Version             string
 	UpdateURL           string // default to the public page
 	OpenURL             func(string) error
-	Token               string // random if empty
-	Offline             bool   // never use the network
+	Token               string      // random if empty
+	Offline             bool        // never use the network
+	Surgery             SurgeryTool // nil where it does not exist
 }
 
 type guideCache struct {
@@ -55,8 +56,12 @@ type App struct {
 
 	update *Update // a newer version, if there is one
 
+	quests questHelp
+	box    toolbox
+
 	worldsMu     sync.Mutex
 	worldAds     map[string]worldList // looked up on demand, guarded by worldsMu
+	phone        phone
 	book         *priceBook
 	guide        guideCache
 	articles     map[string]*Article // by exactKey of the item name
@@ -126,6 +131,14 @@ func (a *App) loadCaches() {
 	if readJSONFile(a.file("recipes.json"), &guide) == nil && guide.Version == 1 && guide.Pages != nil && guide.At != nil {
 		a.guide = guide
 	}
+	var board questBoard
+	if readJSONFile(a.file("quests.json"), &board) == nil && board.Version == 1 {
+		a.quests.board = board
+	}
+	var own toolboxData
+	if readJSONFile(a.file("tools.json"), &own) == nil && own.Version == 1 {
+		a.box.data = own
+	}
 	var arts articleCache
 	if readJSONFile(a.file("articles.json"), &arts) == nil && arts.Version == 1 {
 		for k, v := range arts.Articles {
@@ -167,6 +180,8 @@ func (a *App) Start(ctx context.Context) {
 	a.mu.Lock()
 	a.ctx = ctx
 	a.mu.Unlock()
+	go a.watchToolbox(ctx)
+	a.applyAuto()
 	if a.cfg.Offline {
 		return
 	}
@@ -379,6 +394,7 @@ func (a *App) article(ctx context.Context, name string) (*Article, error) {
 // Status is the answer of /api/status.
 type Status struct {
 	Update       *Update    `json:"update"`
+	Ready        int        `json:"ready"` // timers that rang and prices that were reached
 	Phase        string     `json:"phase"`
 	Message      string     `json:"message"`
 	Refreshing   bool       `json:"refreshing"`
@@ -393,9 +409,10 @@ type Status struct {
 
 func (a *App) status() Status {
 	st := a.st.Load()
+	ready := a.toolsReady()
 	a.mu.Lock()
 	defer a.mu.Unlock()
-	out := Status{Phase: "ready", Refreshing: a.refreshing, PagesDone: a.pagesDone, PagesTotal: a.pagesTotal,
+	out := Status{Ready: ready, Phase: "ready", Refreshing: a.refreshing, PagesDone: a.pagesDone, PagesTotal: a.pagesTotal,
 		PricedItems: st.pricedCount, RecipesCount: st.recipeCount, Version: a.cfg.Version, Update: a.update}
 	if a.book != nil {
 		out.PricesAt = ptr(a.book.FetchedAt.UTC().Truncate(time.Second))

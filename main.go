@@ -48,6 +48,7 @@ func main() {
 		WikiBase:  *wikiBase,
 		Token:     *token,
 		UpdateURL: *updateURL,
+		Surgery:   newSurgeryTool(),
 		Offline:   *offline,
 		Version:   version,
 	}); err != nil {

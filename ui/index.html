@@ -15,14 +15,107 @@
   <button id="banner-retry" class="btn" type="button">Try again</button>
 </div>
 
+<nav class="tools" aria-label="Pages">
+  <button id="tab-items" type="button" aria-pressed="true">Find items</button>
+  <button id="tab-help" type="button" aria-pressed="false">Game help<span id="hp-dot" hidden></span></button>
+  <button id="tab-more" type="button" aria-pressed="false">Tools<span id="tl-dot" hidden></span></button>
+  <button id="tab-today" type="button" aria-pressed="false">Today<span id="td-dot" hidden> on</span></button>
+  <button id="tab-guides" type="button" aria-pressed="false">Guides</button>
+  <button id="tab-pets" type="button" aria-pressed="false">Pets</button>
+  <div class="searchbox">
+    <svg class="ic" viewBox="0 0 16 16" aria-hidden="true"><path d="M7 2.5a4.5 4.5 0 1 0 0 9 4.5 4.5 0 0 0 0-9ZM10.4 10.4 14 14"/></svg>
+    <input id="q" type="text" role="combobox" aria-label="Search items, tools and worlds" aria-controls="results" aria-expanded="true" aria-autocomplete="list" placeholder="Item, tool or world name" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="80">
+    <kbd id="q-hint">Ctrl K</kbd>
+    <button id="q-clear" class="iconbtn" type="button" aria-label="Clear search" hidden><svg class="ic" viewBox="0 0 16 16" aria-hidden="true"><path d="m4 4 8 8M12 4l-8 8"/></svg></button>
+  </div>
+</nav>
+
+<div id="help" class="surgery tl" hidden>
+  <div id="hp-list"></div>
+  <div id="hp-one" hidden><button id="hp-back" class="flat back" type="button"><svg class="ic" viewBox="0 0 16 16" aria-hidden="true"><path d="M9.5 3.5 5 8l4.5 4.5"/></svg><span>All game help</span></button><div id="hp-body"></div></div>
+</div>
+
+<div id="today" class="surgery" hidden>
+  <div class="td-head"><h1>Today</h1><p id="td-reset" class="note"></p></div>
+  <div id="td-events" class="td-events"></div>
+  <section class="td-block" aria-labelledby="td-qh">
+    <div class="findrow"><h2 id="td-qh">Your quests</h2><button id="td-read" class="btn find main" type="button">Read my quests</button></div>
+    <p id="td-hint" class="note"></p>
+    <ul id="td-quests" class="quests"></ul>
+    <form id="td-add" class="td-add"><input id="td-text" type="text" maxlength="80" autocomplete="off" spellcheck="false" aria-label="Add a quest yourself" placeholder="Or type one: 200 Dirt Seed"><button class="btn" type="submit">Add</button></form>
+  </section>
+  <section class="td-block" aria-labelledby="td-dh"><h2 id="td-dh">Every day</h2><ul id="td-daily" class="ticks"></ul>
+    <details class="fold"><summary id="td-bonus-h">Daily bonuses</summary><ul id="td-bonus" class="ticks two"></ul></details>
+  </section>
+</div>
+
+<div id="guides" class="surgery" hidden><div id="gd-list"></div><article id="gd-one" class="guide" hidden></article></div>
+
+<div id="surgery" class="surgery" hidden>
+  <button class="flat back to-help" type="button"><svg class="ic" viewBox="0 0 16 16" aria-hidden="true"><path d="M9.5 3.5 5 8l4.5 4.5"/></svg><span>All game help</span></button>
+  <h1>Surgery help</h1>
+  <p class="sg-lead">Turn it on, then go back to Growtopia. When a surgery is on screen, a small box tells you which tool to use next, and a glowing ring shows its button.</p>
+  <button id="sg-toggle" class="btn find main" type="button">Turn on</button>
+  <section id="sg-card" class="sg-card" aria-live="polite">
+    <p id="sg-label" class="sg-label"></p>
+    <p id="sg-tool" class="sg-tool"></p>
+    <p id="sg-why"></p>
+    <p id="sg-facts" class="note"></p>
+  </section>
+  <fieldset class="sg-corner">
+    <legend>Where the box sits in the game</legend>
+    <div class="seg">
+      <label><input type="radio" name="corner" value="top-left" checked><span>Top left</span></label>
+      <label><input type="radio" name="corner" value="top-right"><span>Top right</span></label>
+      <label><input type="radio" name="corner" value="bottom-left"><span>Bottom left</span></label>
+      <label><input type="radio" name="corner" value="bottom-right"><span>Bottom right</span></label>
+    </div>
+  </fieldset>
+  <p class="note">It only looks at the Growtopia window while it is on. Pictures stay on this PC and are not saved. It never clicks for you, and it can misread, so check before you cut.</p>
+  <details class="fold"><summary>Wrong advice? See what it read</summary><p id="sg-text" class="sg-text"></p></details>
+</div>
+
+<div id="pets" class="surgery pets" hidden>
+  <h1>Pet battles</h1>
+  <p class="sg-lead">Every battle pet gives one ability. Search by pet, ability, element or effect, for example "stun", "fire heal" or "dodge".</p>
+  <div class="searchbox"><input id="pet-q" type="search" aria-label="Search battle pets" placeholder="Pet, ability, element or effect" autocomplete="off" spellcheck="false" maxlength="60"></div>
+  <p id="pet-chart" class="note"></p>
+  <p id="pet-count" class="list-title"></p>
+  <ul id="pet-list" class="petlist"></ul>
+</div>
+
+<div id="villains" class="surgery" hidden>
+  <button class="flat back to-help" type="button"><svg class="ic" viewBox="0 0 16 16" aria-hidden="true"><path d="M9.5 3.5 5 8l4.5 4.5"/></svg><span>All game help</span></button>
+  <h1>Villain help</h1>
+  <p class="sg-lead">Turn it on, then go back to Growtopia. It helps you pick your five cards, and then shows which card to play each turn, with a glowing ring around it.</p>
+  <button id="vf-toggle" class="btn find main" type="button">Turn on</button>
+  <section id="vf-card" class="sg-card" aria-live="polite">
+    <p id="vf-label" class="sg-label"></p>
+    <p id="vf-tool" class="sg-tool"></p>
+    <p id="vf-why"></p>
+    <p id="vf-facts" class="note"></p>
+  </section>
+  <fieldset class="sg-corner">
+    <legend>Where the box sits in the game</legend>
+    <div class="seg">
+      <label><input type="radio" name="vcorner" value="top-left" checked><span>Top left</span></label>
+      <label><input type="radio" name="vcorner" value="top-right"><span>Top right</span></label>
+      <label><input type="radio" name="vcorner" value="bottom-left"><span>Bottom left</span></label>
+      <label><input type="radio" name="vcorner" value="bottom-right"><span>Bottom right</span></label>
+    </div>
+  </fieldset>
+  <p class="note">It only looks at the Growtopia window while it is on. Pictures stay on this PC and are not saved. It never clicks for you. It can misread, and what the villain plays is luck, so you can still lose.</p>
+  <button id="vf-guide" class="btn" type="button">Which cards beat whom</button>
+  <details class="fold"><summary>Wrong advice? See what it read</summary><p id="vf-text" class="sg-text"></p></details>
+</div>
+
+<div id="more" class="surgery tl" hidden>
+  <div id="tl-list"></div>
+  <div id="tl-one" hidden><button id="tl-back" class="flat back" type="button"><svg class="ic" viewBox="0 0 16 16" aria-hidden="true"><path d="M9.5 3.5 5 8l4.5 4.5"/></svg><span>All tools</span></button><div id="tl-body"></div></div>
+</div>
+
 <div class="columns">
   <aside class="finder" aria-label="Find an item">
-    <div class="searchbox">
-      <svg class="ic" viewBox="0 0 16 16" aria-hidden="true"><path d="M7 2.5a4.5 4.5 0 1 0 0 9 4.5 4.5 0 0 0 0-9ZM10.4 10.4 14 14"/></svg>
-      <input id="q" type="text" role="combobox" aria-label="Search items" aria-controls="results" aria-expanded="true" aria-autocomplete="list" placeholder="Type an item name" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="80">
-      <kbd id="q-hint">Ctrl K</kbd>
-      <button id="q-clear" class="iconbtn" type="button" aria-label="Clear search" hidden><svg class="ic" viewBox="0 0 16 16" aria-hidden="true"><path d="m4 4 8 8M12 4l-8 8"/></svg></button>
-    </div>
     <p id="list-title" class="list-title">Popular items</p>
     <ul id="results" class="results" role="listbox" aria-labelledby="list-title"></ul>
     <p id="list-empty" class="list-empty" hidden></p>
@@ -31,7 +124,7 @@
   <main id="detail" class="detail" tabindex="-1" aria-label="Item details">
     <section id="welcome" class="welcome">
       <h1>What do you want to get?</h1>
-      <p id="welcome-text">Type an item name on the left and click it.</p>
+      <p id="welcome-text">Type an item, tool or world in the search box at the top. Ctrl K jumps there.</p>
       <ol class="hello">
         <li><b>See the best way to get it</b> and what it costs</li>
         <li><b>Find worlds selling it</b> with one button</li>
@@ -83,6 +176,23 @@
       <label><input type="radio" name="theme" value="light"><span>Light</span></label>
     </div>
   </fieldset>
+  <fieldset>
+    <legend>When I press a world</legend>
+    <div class="seg">
+      <label><input type="radio" name="join" value="show" checked><span>Show its name</span></label>
+      <label><input type="radio" name="join" value="type"><span>Join it for me</span></label>
+    </div>
+  </fieldset>
+  <fieldset>
+    <legend>Alerts on my phone</legend>
+    <p class="note">For when you are away: trees and providers that are ready, price alerts, and Growtopia closing. Get the free <b>ntfy</b> app on your phone, press +, and type the same name as here.</p>
+    <label class="field" for="s-phone"><span>Channel name<small>Empty: nothing is sent. Anyone who knows the name can read the alerts, so keep it long.</small></span>
+      <input id="s-phone" type="text" maxlength="64" pattern="[A-Za-z0-9_\-]{12,64}" spellcheck="false" autocomplete="off" placeholder="Not on"></label>
+    <div class="phone-row">
+      <button class="btn" type="button" id="s-phone-new">Make a name</button>
+      <button class="btn" type="button" id="s-phone-test">Send a test</button>
+    </div>
+  </fieldset>
   <details class="fold"><summary>Advanced</summary>
   <label class="field" for="s-bps"><span>Blocks broken per seed<small>How many blocks you break to get one seed, on average</small></span>
     <input id="s-bps" type="number" min="1" max="50" step="0.5" required></label>
@@ -103,6 +213,19 @@
   <p class="note">When the download is done, close GrowRoute and open the new file. Your settings are kept.</p>
   <div class="up-row"><button id="up-later" class="btn" type="button">Later</button><button id="up-get" class="btn find main" type="button">Download update</button></div>
 </dialog>
+
+<dialog id="risk" class="updatebox" aria-labelledby="risk-h">
+  <h2 id="risk-h">This can get you banned</h2>
+  <p>GrowRoute will type the world into Growtopia for you. It does not touch the game's memory, but the game's own /rules, rule 8, say that "macroing" will result in a ban. A program that types for you is a macro.</p>
+  <p>/warp also needs Super Supporter, and works once every 15 seconds.</p>
+  <div class="up-row"><button id="risk-no" class="btn find main" type="button">Keep it off</button><button id="risk-yes" class="btn" type="button">Turn it on anyway</button></div>
+</dialog>
+
+<div id="going" class="going" hidden>
+  <p><b id="going-name"></b> is showing over the game. Press Enter there and type it.</p>
+  <button id="going-join" class="btn" type="button">Join it for me</button>
+  <button id="going-hide" class="btn" type="button">Hide</button>
+</div>
 
 <div id="toast" class="toast" role="status" hidden></div>
 <div id="say" class="sr" role="status" aria-live="polite"></div>

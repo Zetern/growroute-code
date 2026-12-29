@@ -18,7 +18,7 @@ Open an item and press the **Find worlds** button. You get the worlds named in r
 
 - Prices are what players **ask** for in trade posts, so a real deal can cost more or less. A "rough price" label means there are few or old offers.
 - Splicing results are averages. A tree can give you fewer blocks than expected.
-- GrowRoute never asks for your Growtopia login and does not touch the game.
+- GrowRoute never asks for your Growtopia login. It only looks at the game window. One setting, off by default, lets it type a world name for you; the game's rules forbid macros, so using that can get you banned.
 
 ## Where it keeps things
 

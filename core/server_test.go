@@ -8,6 +8,7 @@ import (
 	"net/http/httptest"
 	"os"
 	"path/filepath"
+	"reflect"
 	"strings"
 	"sync/atomic"
 	"testing"
@@ -396,7 +397,7 @@ func TestSettingsAndOpen(t *testing.T) {
 	var opened []string
 	a := newTestApp(t, nil, dir, func(c *Config) { c.OpenURL = func(u string) error { opened = append(opened, u); return nil } })
 	var set Settings
-	if call(t, a, "GET", "/api/settings", "", &set); set != defaultSettings() {
+	if call(t, a, "GET", "/api/settings", "", &set); !reflect.DeepEqual(set, defaultSettings()) {
 		t.Error(set)
 	}
 	if code := call(t, a, "POST", "/api/settings", `{"blocks_per_seed":5,"theme":"light"}`, &set); code != 200 || set.BlocksPerSeed != 5 || set.MinSavingPct != 15 {

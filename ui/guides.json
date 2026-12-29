@@ -1,0 +1,1154 @@
+[
+ {
+  "id": "daily",
+  "group": "Every day",
+  "title": "Daily quest and life goals",
+  "sum": "Where to find them and what they give",
+  "body": [
+   {
+    "steps": [
+     "Wrench a [[Telephone]] and dial 12345 to reach Crazy Jim.",
+     "Open Daily Quest. It asks for two kinds of items and gives a Growtoken. Everyone has the same one.",
+     "Open Goals for your three life goals. Each one you finish gives 1% Awesomeness and a prize.",
+     "Turn on Read my quests in Today, so they land in your list."
+    ]
+   },
+   {
+    "p": "Both reset at midnight Growtopia time, which is New York time. Unfinished life goals stay, and you can give one up to get another."
+   },
+   {
+    "p": "Your wrench menu also shows progress under Goals & Quests."
+   }
+  ]
+ },
+ {
+  "id": "bonuses",
+  "group": "Every day",
+  "title": "Daily bonuses",
+  "sum": "Extra rewards, once a day each",
+  "body": [
+   {
+    "p": "Awesomeness from life goals unlocks these one by one. The number is both the Awesomeness and the level you need."
+   },
+   {
+    "head": [
+     "Needs",
+     "Bonus",
+     "What you get"
+    ],
+    "rows": [
+     [
+      "5",
+      "Gems",
+      "Bonus gems: earn 10 × your level, get your level"
+     ],
+     [
+      "10",
+      "Fish",
+      "Double fish on your first catch"
+     ],
+     [
+      "15",
+      "Surgery",
+      "Double prize on your first surgery"
+     ],
+     [
+      "20",
+      "Geiger",
+      "Double prize on your first find"
+     ],
+     [
+      "25",
+      "Villain",
+      "Double prize for your first villain"
+     ],
+     [
+      "30",
+      "Growtoken",
+      "1,000 XP with your first Growtoken"
+     ],
+     [
+      "35",
+      "Lobster",
+      "Double items in your first trap"
+     ],
+     [
+      "40",
+      "Wolfworld",
+      "Double prize for your first one"
+     ],
+     [
+      "45",
+      "Pet battle",
+      "A bonus Pet Trainer Medal"
+     ],
+     [
+      "50",
+      "Chemsynth",
+      "Double prize for your first one"
+     ],
+     [
+      "55",
+      "Cooking",
+      "A Mac n' Cheese Star for your first edible meal"
+     ],
+     [
+      "60",
+      "Life goals",
+      "A Growtoken for finishing all three"
+     ],
+     [
+      "65",
+      "Everything",
+      "2 Growtokens for getting all the others"
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "id": "growtokens",
+  "group": "Every day",
+  "title": "Growtokens",
+  "sum": "All the ways to get them",
+  "body": [
+   {
+    "list": [
+     "Finish the daily quest: 1.",
+     "Finish your first role quest of the day, in the role picked for that day: 1.",
+     "Finish all three life goals: 1, from level 60 and 60% Awesomeness.",
+     "Get every daily bonus: 2, from level 65 and 65% Awesomeness.",
+     "Buy from Locke or a Lock-Bot: 1 Diamond Lock each.",
+     "Dial 53785 on a [[Telephone]] for Sales-Man: 100 [[Caduceus]], 20 [[Wolf Ticket]], 300 [[Zombie Brain]] or 100 [[Buckazoid]].",
+     "Win World Of The Day: 10. Video Of The Week: 20."
+    ]
+   },
+   {
+    "p": "Tap 100 of them in your backpack to make one Mega Growtoken."
+   }
+  ]
+ },
+ {
+  "id": "roles",
+  "group": "Every day",
+  "title": "Role quests",
+  "sum": "The first one each day gives a Growtoken",
+  "body": [
+   {
+    "p": "Type /roles in chat. One role per day gives extra points and a Growtoken for its first quest. Every further quest costs more gems."
+   },
+   {
+    "head": [
+     "Role",
+     "Quests you can get"
+    ],
+    "rows": [
+     [
+      "Farmer",
+      "Harvest, plant or splice 200 trees above rarity 20, or 15,000 rarity; hand in 200 seeds"
+     ],
+     [
+      "Builder",
+      "Build or break 1,000 blocks or 15,000 rarity; hand in 200 of a block"
+     ],
+     [
+      "Surgeon",
+      "2 to 5 surgeries; hand in 2 [[Caduceus]], 20 surgery tools, or 20 [[Hospital Door]], [[Hospital Wall]], [[Hospital Window]] or [[Hospital Curtain]]"
+     ],
+     [
+      "Fishing",
+      "Catch 200 lb of fish or 150 lb of one kind; hand in bait"
+     ],
+     [
+      "Star Captain",
+      "2 to 5 star voyages; use star tools; hand in 2 [[Buckazoid]]"
+     ]
+    ]
+   },
+   {
+    "p": "The set [[Jack's Hat]], [[Jack's Vest]], [[Jack's Jeans]] and [[Jack's Shoes]] gives 3% more points."
+   }
+  ]
+ },
+ {
+  "id": "challenge",
+  "group": "Every day",
+  "title": "Daily challenge",
+  "sum": "A two-hour contest every 25 hours",
+  "body": [
+   {
+    "p": "It starts one hour later each day, so it suits every time zone in turn. A [[Challenge Board]] shows the latest one and the top five."
+   },
+   {
+    "head": [
+     "Challenge",
+     "How to score"
+    ],
+    "rows": [
+     [
+      "Doctor's Duel",
+      "Hard surgeries: Massive Trauma 250, flu 30 to 40. Each tool costs 1"
+     ],
+     [
+      "Malady Mash",
+      "Patients with a malady: up to 230, double if vicious"
+     ],
+     [
+      "Card Clash",
+      "50 per supervillain, minus 1 per card"
+     ],
+     [
+      "War of Wolves",
+      "1 per second left in WOLFWORLD"
+     ],
+     [
+      "Fish Frenzy",
+      "1 per lb of fish"
+     ],
+     [
+      "Star Strife",
+      "20 to 120 per star mission, 200 for Growlactus"
+     ],
+     [
+      "Crystal Crusher",
+      "1 to 5 per crystal, placed after the start"
+     ],
+     [
+      "Treasure Turmoil",
+      "50 per treasure map, 100 for a weekly map"
+     ],
+     [
+      "Battler's Beatdown",
+      "1 per Pet Trainer beaten"
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "id": "farming",
+  "group": "Quest activities",
+  "title": "Blocks, trees and rarity",
+  "sum": "For smash, plant and harvest quests",
+  "body": [
+   {
+    "steps": [
+     "For a number of blocks: use a cheap block that breaks in few hits.",
+     "For rarity: the points are rarity × amount. 100 trees of rarity 50 are worth 5,000.",
+     "Search an item here to see its rarity, price and how long it grows.",
+     "Smash what you harvest and plant the seeds, and one round counts for all three kinds of quest."
+    ]
+   },
+   {
+    "p": "Farmables drop more blocks per tree. Well-known ones: [[Chandelier]], [[Laser Grid]], [[Fish Tank]], [[Dirt]], [[Lava]], [[Golden Block]]."
+   }
+  ]
+ },
+ {
+  "id": "gems",
+  "group": "Quest activities",
+  "title": "Gems",
+  "sum": "For earn and deliver quests",
+  "body": [
+   {
+    "steps": [
+     "Break farmable blocks: the gems drop from the blocks.",
+     "Do it when the Gem Bonus is open, for a little extra each day.",
+     "For deliver quests, the gems are taken from you. For earn quests you keep them."
+    ]
+   }
+  ]
+ },
+ {
+  "id": "xp",
+  "group": "Quest activities",
+  "title": "XP and levels",
+  "sum": "What gives the most",
+  "body": [
+   {
+    "head": [
+     "Doing this",
+     "XP"
+    ],
+    "rows": [
+     [
+      "Breaking a block or harvesting a tree",
+      "1 + rarity ÷ 5"
+     ],
+     [
+      "Successful surgery",
+      "150"
+     ],
+     [
+      "Villain / mastermind / supervillain",
+      "100 / 200 / 500"
+     ],
+     [
+      "Chemsynth or forging",
+      "100"
+     ],
+     [
+      "Star voyage or WOLFWORLD",
+      "50"
+     ],
+     [
+      "Sewing an item or a harmonic crystal",
+      "20"
+     ],
+     [
+      "Cooking",
+      "1 per 1% quality"
+     ],
+     [
+      "Fishing",
+      "1 per 10 lb"
+     ],
+     [
+      "Provider, fire or ghost",
+      "1"
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "id": "providers",
+  "group": "Quest activities",
+  "title": "Providers",
+  "sum": "Machines and animals you harvest",
+  "body": [
+   {
+    "steps": [
+     "Place many of one kind next to each other, so that you can harvest them in one walk.",
+     "Come back after a day. Most are ready about every 24 hours."
+    ]
+   },
+   {
+    "p": "Good ones to line up: [[Cow]], [[Chicken]], [[Coffee Maker]], [[Buffalo]]. An [[ATM Machine]] gives 1 to 100 gems about every 22 hours."
+   }
+  ]
+ },
+ {
+  "id": "surgery",
+  "group": "Quest activities",
+  "title": "Surgery",
+  "sum": "Open the Surgery tab for live help",
+  "body": [
+   {
+    "p": "Turn on Surgery help. It reads the surgery and puts a ring around the tool to use."
+   },
+   {
+    "list": [
+     "Never cut while the patient is awake.",
+     "Keep [[Surgical Sponge]], [[Surgical Scalpel]], [[Surgical Stitches]], [[Surgical Antiseptic]] and [[Surgical Anesthetic]] in stock.",
+     "One successful surgery gives 150 XP."
+    ]
+   }
+  ]
+ },
+ {
+  "id": "fishing",
+  "group": "Quest activities",
+  "title": "Fishing",
+  "sum": "Bait, rods and the splash",
+  "body": [
+   {
+    "steps": [
+     "Wear any fishing rod and stand within one block of a [[Water Bucket]].",
+     "Use bait on the water.",
+     "Wait without moving or tapping. Either one loses the bait.",
+     "Tap when you see the splash. Missed it? Another one follows."
+    ]
+   },
+   {
+    "p": "Better bait is usually caught with the bait before it: [[Wiggly Worm]], [[Shiny Flashy Thing]], [[Salmon Eggs]], [[Fishing Fly]], [[Shrimp Lure]], [[Whizmo Gizmo]]. A [[Tackle Box]] gives bait too."
+   }
+  ]
+ },
+ {
+  "id": "lobster",
+  "group": "Quest activities",
+  "title": "Lobster traps",
+  "sum": "Set them a day or two early",
+  "body": [
+   {
+    "steps": [
+     "Place a [[Lobster Trap]] in water with up to three more [[Water Bucket]] above it. Deeper means heavier.",
+     "Put in 5 of one bait.",
+     "Punch it after one to two days. Do not wait longer than about a day once it is ready, or the bait is gone."
+    ]
+   },
+   {
+    "head": [
+     "Bait",
+     "No water above",
+     "3 above"
+    ],
+    "rows": [
+     [
+      "[[Salmon Eggs]]",
+      "25 lb",
+      "100 lb"
+     ],
+     [
+      "[[Fishing Fly]]",
+      "40 lb",
+      "160 lb"
+     ],
+     [
+      "[[Shrimp Lure]]",
+      "50 lb",
+      "200 lb"
+     ],
+     [
+      "[[Whizmo Gizmo]]",
+      "200 lb",
+      "200 lb"
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "id": "geiger",
+  "group": "Quest activities",
+  "title": "Geiger Counter",
+  "sum": "Find radioactive items",
+  "body": [
+   {
+    "steps": [
+     "Wear a charged [[Geiger Counter]] and walk through a world.",
+     "Follow the rings below until they are green and fast.",
+     "Stand still there for a few moments. The item goes into your backpack."
+    ]
+   },
+   {
+    "head": [
+     "Rings",
+     "Distance"
+    ],
+    "rows": [
+     [
+      "None",
+      "Very far"
+     ],
+     [
+      "Red",
+      "15 to 30 blocks"
+     ],
+     [
+      "Yellow",
+      "7 to 15 blocks"
+     ],
+     [
+      "Green",
+      "4 to 7 blocks"
+     ],
+     [
+      "Fast green",
+      "Under 4 blocks"
+     ]
+    ]
+   },
+   {
+    "p": "After a find you are irradiated for 30 minutes, or 15 on Geiger Day."
+   }
+  ]
+ },
+ {
+  "id": "villains",
+  "group": "Quest activities",
+  "title": "Villains",
+  "sum": "Which two cards beat whom",
+  "body": [
+   {
+    "steps": [
+     "Buy a Crime Wave in the store for 5,000 gems, or find a crime in a world.",
+     "Bring the two cards in the table and three others.",
+     "Play the first, then the second, and keep alternating."
+    ]
+   },
+   {
+    "head": [
+     "Villain",
+     "Alternate these",
+     "Other three"
+    ],
+    "rows": [
+     [
+      "The Firebug",
+      "Frozen Mirror, Ice Shards",
+      ""
+     ],
+     [
+      "Jimmy Snow",
+      "Thunderstorm, Shocking Fist",
+      ""
+     ],
+     [
+      "Big Bertha",
+      "Overheat, Incinerate",
+      ""
+     ],
+     [
+      "Shockinator",
+      "Enrage, Crush",
+      ""
+     ],
+     [
+      "Generic Thug #17",
+      "Incinerate, Flame On!",
+      "Lightning"
+     ],
+     [
+      "Professor Pummel",
+      "Incinerate, Flame On!",
+      ""
+     ],
+     [
+      "Dragon Hand",
+      "Crush, Regeneration",
+      "Ice"
+     ],
+     [
+      "Kat 5",
+      "Overcharge once, then Shocking Fist, Thunderstorm",
+      ""
+     ],
+     [
+      "Z. Everett Koop",
+      "Incinerate, Flame On!",
+      "Lightning"
+     ],
+     [
+      "Dr. Destructo",
+      "Frost Breath, Frozen Mirror",
+      "Muscle"
+     ],
+     [
+      "Almighty Seth",
+      "Crush, Regeneration",
+      "Ice"
+     ],
+     [
+      "Devil Ham",
+      "Frost Breath, Frozen Mirror",
+      "Lightning"
+     ],
+     [
+      "Bunny Barko",
+      "Incinerate, Overheat",
+      "Lightning"
+     ],
+     [
+      "El Peligro",
+      "Frost Breath, Frozen Mirror",
+      "Muscle"
+     ],
+     [
+      "Pine-Fresh",
+      "Crush, Regeneration",
+      "Ice"
+     ],
+     [
+      "H.R. Geiger",
+      "Overcharge first, then Thunderstorm, Megawatt Pulse",
+      "Regeneration, Flame On!"
+     ],
+     [
+      "Paddy O'Malice",
+      "Regeneration, Incinerate",
+      "Overheat, Frozen Mirror, any Lightning"
+     ],
+     [
+      "The Harvester",
+      "Frost Breath, Frozen Mirror",
+      "Super Strength, Super Speed, Crush"
+     ]
+    ]
+   },
+   {
+    "p": "Villains have 8 health, masterminds 10. Ms. Terry (14 health) plays random cards: bring one card of each element and Super Speed, and counter what she plays."
+   }
+  ]
+ },
+ {
+  "id": "crystals",
+  "group": "Quest activities",
+  "title": "Harmonic crystals",
+  "sum": "Five crystals and the right chi",
+  "body": [
+   {
+    "steps": [
+     "Place five crystals on one tile, in any order: [[Red Crystal]], [[Green Crystal]], [[Blue Crystal]], [[White Crystal]] or [[Black Crystal]].",
+     "Wrench it. The text tells which colour may still go on it: Crimson Sun red, Azure Ocean blue, Emerald Fields green, Alabaster Clouds white, Deepest Night black.",
+     "When it says highest vibration, clear the eight tiles around it.",
+     "Wrench again to see which chi is missing, and place blocks, backgrounds or trees of that chi around it.",
+     "At perfect harmonic resonance, punch it."
+    ]
+   },
+   {
+    "head": [
+     "It says",
+     "Place rarity"
+    ],
+    "rows": [
+     [
+      "Slightly more",
+      "1 to 6"
+     ],
+     [
+      "More",
+      "7 to 12"
+     ],
+     [
+      "Far more",
+      "13 to 24"
+     ],
+     [
+      "Vastly more",
+      "25 or higher"
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "id": "chemsynth",
+  "group": "Quest activities",
+  "title": "Chemsynth",
+  "sum": "Match the tank colours",
+  "body": [
+   {
+    "steps": [
+     "Place a [[Chemsynth Processor]] with ten [[Chemsynth Tank]] to its right.",
+     "Carry at least 5 of each chemical and the tools, then wrench the processor.",
+     "Make each tank the colour shown in the small square at its bottom."
+    ]
+   },
+   {
+    "head": [
+     "Tool",
+     "What it does"
+    ],
+    "rows": [
+     [
+      "[[Chemsynth Solvent]]",
+      "Removes a tank's chemical; the others move up"
+     ],
+     [
+      "[[Chemsynth Stirrer]]",
+      "Swaps the two neighbours of the tank"
+     ],
+     [
+      "[[Chemsynth Replicator]]",
+      "Copies a tank and pushes the rest right"
+     ],
+     [
+      "[[Chemsynth Centrifuge]]",
+      "Turns the chemicals around the tank"
+     ],
+     [
+      "[[Chemsynth Catalyst]]",
+      "Changes the colour, and that of equal neighbours"
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "id": "forging",
+  "group": "Quest activities",
+  "title": "Forging",
+  "sum": "What you need at the anvil",
+  "body": [
+   {
+    "steps": [
+     "Place an [[Anvil]] with a [[Forge]] to its right.",
+     "Wear a [[Blacksmith's Apron]] and a [[Ring Of Smithing]]. Bring [[Crystal Smithing Tools]], which are used up.",
+     "Put 11 [[Nuclear Fuel]] in the Forge. It cools down, so be quick.",
+     "Tap the item you want to forge on the Anvil."
+    ]
+   }
+  ]
+ },
+ {
+  "id": "sewing",
+  "group": "Quest activities",
+  "title": "Sewing",
+  "sum": "Three bolts, two stitches",
+  "body": [
+   {
+    "steps": [
+     "Use a Silk Bolt on a [[Sewing Machine]].",
+     "Add the second and third, and pick a stitch each time.",
+     "The right order and stitches make the item. Anything else gives a [[Patchwork Mess]]."
+    ]
+   },
+   {
+    "p": "An easy one with the straight stitch: black, white, black makes [[Silk Vest - Black]]. Other stitches unlock at random as you sew."
+   }
+  ]
+ },
+ {
+  "id": "cooking",
+  "group": "Quest activities",
+  "title": "Cooking",
+  "sum": "For meals and Mac n' Cheese Stars",
+  "body": [
+   {
+    "steps": [
+     "Get a [[Home Oven]] and put water on it first, because ovens can catch fire.",
+     "Search the dish here for its recipe page, then add the ingredients at the right times.",
+     "Below 60% quality the food fails. 95% or more can give a Mac n' Cheese Star."
+    ]
+   }
+  ]
+ },
+ {
+  "id": "fires",
+  "group": "Quest activities",
+  "title": "Putting out fires",
+  "sum": "Quick 1 XP each",
+  "body": [
+   {
+    "steps": [
+     "Light a fire with a [[Pocket Lighter]] in your own world. It spreads by itself, up to 150 fires.",
+     "Put it out with a [[Fire Hose]], [[Water Balloon]] or [[Water Bucket]]."
+    ]
+   },
+   {
+    "p": "Keep a [[Highly Combustible Box]] away: it is the only block that burns."
+   }
+  ]
+ },
+ {
+  "id": "wolfworld",
+  "group": "Quest activities",
+  "title": "WOLFWORLD",
+  "sum": "Ten minutes of parkour",
+  "body": [
+   {
+    "steps": [
+     "Use a [[Wolf Whistle]].",
+     "Reach the end within ten minutes. You get a prize and a [[Wolf Ticket]].",
+     "Finish any seven of the nine for a [[Challenge of Fenrir]]."
+    ]
+   },
+   {
+    "p": "20 Wolf Tickets buy a Growtoken from Sales-Man (dial 53785)."
+   }
+  ]
+ },
+ {
+  "id": "startopia",
+  "group": "Quest activities",
+  "title": "Star voyages",
+  "sum": "Fuel, tools and what to fix first",
+  "body": [
+   {
+    "steps": [
+     "Own a starship world, made with a Starship Blast.",
+     "Bring [[Star Fuel]] and a mix of star tools.",
+     "Crew health low: [[Space Meds]]. Ship health low: [[Galactibolt]]. Reputation low: [[Star Supplies]].",
+     "Health at 1% or reputation at 0% ends the voyage."
+    ]
+   },
+   {
+    "p": "The reactor gets 1 Star Fuel back every 10 minutes."
+   }
+  ]
+ },
+ {
+  "id": "pvp",
+  "group": "Quest activities",
+  "title": "Beating players in games",
+  "sum": "For defeat-players quests",
+  "body": [
+   {
+    "p": "They count in worlds with a [[Game Generator]]. Agree on short rounds with a friend, or join a busy game world."
+   }
+  ]
+ },
+ {
+  "id": "epic",
+  "group": "Big quests",
+  "title": "Epic quests",
+  "sum": "All 32, for your own item in the game",
+  "body": [
+   {
+    "p": "Finish them all with a clean record and you may design an item. They take thousands of hours, so pick up what fits along the way."
+   },
+   {
+    "list": [
+     "Catch a Perfect Stonefish",
+     "Sew a [[Wool Scarf]]",
+     "Lock a world with an [[Emerald Lock]]",
+     "Discover the Truth ([[Illuminati Stone]])",
+     "Plant a [[Wizard's Staff]] tree",
+     "Forge an [[Iron Buckle]]",
+     "Dress up as Locke The Traveling Salesman",
+     "Own a Top-10 rated world",
+     "Reach 100% Awesomeness",
+     "Complete a Massive Trauma surgery",
+     "Craft a [[Xenonite Crystal]]",
+     "Hatch a [[Black Crystal Dragon]]",
+     "Beat a [[Blanket Cape]] out of a supervillain",
+     "Find a [[Topaz Block]] in a Golden Treasure Hoard",
+     "Find a [[Riding Bumblebee]] or buy a [[Riding Raven]]",
+     "Buy a [[Golden Pickaxe]] with Growtokens",
+     "Buy the [[Phlogiston]] for Pet Trainer Medals",
+     "Collect all 4 treasures in Valhowla",
+     "Get a [[Ghost Charm]] from a Spirit Storage Unit",
+     "Get a [[Teddy Bear]] from an Awkward Friendly Unicorn",
+     "Compact a dress into a [[Mystery Dress]]",
+     "Burn a stack of 200 [[Highly Combustible Box]] you earned, in your own world",
+     "Catch an [[Octopus Head]]",
+     "Get the Growtopian of the Year achievement",
+     "Splice a [[Weather Machine - Comet]]",
+     "Win 200 Carnival games",
+     "Buy a [[Diamond Dragon]] from Locke",
+     "Win World Of The Day or Video Of The Week",
+     "Have 10 different Ringmaster rings",
+     "Reach level 100",
+     "Hold 3 different Legendary items",
+     "Complete all 100 classic achievements"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "ringmaster",
+  "group": "Big quests",
+  "title": "The Ringmaster",
+  "sum": "Rings from the Carnival",
+  "body": [
+   {
+    "steps": [
+     "Find The Ringmaster while the Carnival is open, about once a month on a weekend.",
+     "Pay 10 [[Golden Ticket]] to start.",
+     "He gives random tasks: bring items, harvest, break blocks, surgeries, fish and more. Take as many Carnivals as you need.",
+     "Go back to him after each task."
+    ]
+   },
+   {
+    "p": "Ten of the same ring can be swapped for another random one."
+   }
+  ]
+ },
+ {
+  "id": "legend1",
+  "group": "Big quests",
+  "title": "Legendary: Quest For Honor",
+  "sum": "20 steps for the Legendary Title",
+  "body": [
+   {
+    "p": "You need level 40 and a [[Legendary Wizard]] in the world. The orb of the last step comes from the parkour in LEGENDARYMOUNTAIN."
+   },
+   {
+    "steps": [
+     "Deliver 2,000 [[Sand]].",
+     "Kill 100 players in PvP via a [[Game Generator]].",
+     "Break 5,000 blocks.",
+     "Deliver 600 [[Display Box]]es.",
+     "Plant seeds that add up to 50,000 rarities.",
+     "Earn 50 [[Growtoken]]s.",
+     "Deliver 3 [[Golden Diaper]]s.",
+     "Earn 10,000 XP.",
+     "Deliver 1,000 [[Tombstone]]s.",
+     "Deliver 100,000 [[Gems]].",
+     "Break 100,000 rarity worth of blocks.",
+     "Complete 100 successful surgeries.",
+     "Collect from 1,000 providers.",
+     "Deliver 3 [[Golden Heart Crystal]]s.",
+     "Collect 100,000 rarity worth of fruit from trees.",
+     "Deliver a [[Growie Award]] or a Neptune's Crown.",
+     "Deliver 3 [[Super Fireworks]].",
+     "Deliver 10 pairs of [[Rainbow Wings]].",
+     "Deliver 3 [[Birth Certificate]]s.",
+     "Deliver the [[Legendary Orb]]."
+    ]
+   }
+  ]
+ },
+ {
+  "id": "legend2",
+  "group": "Big quests",
+  "title": "Legendary: Quest For Fire",
+  "sum": "20 steps for Dragon of Legend",
+  "body": [
+   {
+    "p": "You need level 40 and a [[Legendary Wizard]] in the world. The orb of the last step comes from the parkour in LEGENDARYMOUNTAIN."
+   },
+   {
+    "steps": [
+     "Deliver 2,000 [[Lava]].",
+     "Kill 100 players in PvP via a [[Game Generator]].",
+     "Break 5,000 blocks.",
+     "Deliver 600 [[Dragon Gate]]s.",
+     "Plant seeds that add up to 50,000 rarities.",
+     "Earn 50 [[Growtoken]]s.",
+     "Deliver 10 [[Dragon Hand]]s.",
+     "Earn 10,000 XP.",
+     "Deliver 1,000 [[Dragon Tail]]s.",
+     "Deliver 100,000 [[Gems]].",
+     "Break 100,000 rarity worth of blocks.",
+     "Complete 100 successful surgeries.",
+     "Collect from 1,000 providers.",
+     "Deliver 3 [[Fiesta Dragon]]s.",
+     "Collect 100,000 rarity worth of fruit from trees.",
+     "Deliver an [[Ultra Trophy 3000]] or any of the WOTD Trophies.",
+     "Deliver 1 Neptune's Pendant.",
+     "Deliver 1,000 [[Rocket Thruster]]s.",
+     "Deliver 3 [[Devil Wings]].",
+     "Deliver the [[Legendary Orb]]."
+    ]
+   }
+  ]
+ },
+ {
+  "id": "legend3",
+  "group": "Big quests",
+  "title": "Legendary: Quest Of Steel",
+  "sum": "20 steps for Legendbot-009",
+  "body": [
+   {
+    "p": "You need level 40 and a [[Legendary Wizard]] in the world. The orb of the last step comes from the parkour in LEGENDARYMOUNTAIN."
+   },
+   {
+    "steps": [
+     "Deliver 2,000 [[Chemical G]]s.",
+     "Kill 100 players in PvP via a [[Game Generator]].",
+     "Break 5,000 blocks.",
+     "Deliver 600 [[Robot Wants Dubstep]]s.",
+     "Plant seeds that add up to 50,000 rarities.",
+     "Earn 50 [[Growtoken]]s.",
+     "Deliver 3 [[Edison Zoomster]]s.",
+     "Earn 10,000 XP.",
+     "Deliver 1,000 [[High Tech Block]]s.",
+     "Deliver 100,000 [[Gems]].",
+     "Break 100,000 rarity worth of blocks.",
+     "Complete 100 successful surgeries.",
+     "Collect from 1,000 providers.",
+     "Deliver 3 [[Bride Of Reanimator Remote]]s.",
+     "Collect 100,000 rarity worth of fruit from trees.",
+     "Deliver 1 [[Mint Julep]] or 1 Neptune's Chariot.",
+     "Deliver 5 [[Kerjigger]]s.",
+     "Deliver 5 [[Doohickey]]s.",
+     "Deliver 2 [[Thingamabob]]s.",
+     "Deliver the [[Legendary Orb]]."
+    ]
+   }
+  ]
+ },
+ {
+  "id": "legend4",
+  "group": "Big quests",
+  "title": "Legendary: Quest Of The Heavens",
+  "sum": "20 steps for Legendary Wings",
+  "body": [
+   {
+    "p": "You need level 40 and a [[Legendary Wizard]] in the world. The orb of the last step comes from the parkour in LEGENDARYMOUNTAIN."
+   },
+   {
+    "steps": [
+     "Deliver 1,000 [[Clouds]].",
+     "Kill 100 players in PvP via a [[Game Generator]].",
+     "Break 5,000 blocks.",
+     "Deliver 600 [[Fairy Wings]].",
+     "Plant seeds that add up to 50,000 rarities.",
+     "Earn 50 [[Growtoken]]s.",
+     "Deliver 3 [[Bubble Wings]].",
+     "Earn 10,000 XP.",
+     "Deliver 800 [[Crimson Eagle Wings]].",
+     "Deliver 100,000 [[Gems]].",
+     "Break 100,000 rarity worth of blocks.",
+     "Complete 100 successful surgeries.",
+     "Collect from 1,000 providers.",
+     "Deliver 20 [[Rainbow Wings]].",
+     "Collect 100,000 rarity worth of fruit from trees.",
+     "Deliver 3 [[Golden Angel Wings]].",
+     "Deliver 100 [[Ripper Wings]].",
+     "Deliver 1 [[Phoenix Wings]] or 1 Neptune's Trident.",
+     "Deliver 50 [[Parrot Wings]].",
+     "Deliver the [[Legendary Orb]]."
+    ]
+   }
+  ]
+ },
+ {
+  "id": "legend5",
+  "group": "Big quests",
+  "title": "Legendary: Quest For The Blade",
+  "sum": "20 steps for Legendary Katana",
+  "body": [
+   {
+    "p": "You need level 40 and a [[Legendary Wizard]] in the world. The orb of the last step comes from the parkour in LEGENDARYMOUNTAIN."
+   },
+   {
+    "steps": [
+     "Deliver 1,000 [[Iron Bars]].",
+     "Kill 100 players in PvP via a [[Game Generator]].",
+     "Break 5,000 blocks.",
+     "Deliver 600 [[Golden Sword]]s.",
+     "Plant seeds that add up to 50,000 rarities.",
+     "Earn 50 [[Growtoken]]s.",
+     "Deliver 3 [[Heavenly Scythe]]s.",
+     "Earn 10,000 XP.",
+     "Deliver 800 [[Headsman's Axe]]s.",
+     "Deliver 100,000 [[Gems]].",
+     "Break 100,000 rarity worth of blocks.",
+     "Defeat 100 villains.",
+     "Find 100 radioactive items with a [[Geiger Counter]].",
+     "Deliver 20 [[Flamesaber]]s.",
+     "Collect 100,000 rarity worth of fruit from trees.",
+     "Deliver 1 [[Golden Apple]].",
+     "Deliver 10 [[Much-Too-Small Yellow Shirt]]s.",
+     "Deliver 20 [[Flame Scythe]]s.",
+     "Deliver 20 [[Crystal Glaive]]s.",
+     "Deliver the [[Legendary Orb]]."
+    ]
+   }
+  ]
+ },
+ {
+  "id": "legend6",
+  "group": "Big quests",
+  "title": "Legendary: Quest For Candour",
+  "sum": "20 steps for Whip of Truth",
+  "body": [
+   {
+    "p": "You need level 40 and a [[Legendary Wizard]] in the world. The orb of the last step comes from the parkour in LEGENDARYMOUNTAIN."
+   },
+   {
+    "steps": [
+     "Deliver 2,000 [[Secret Of Growtopia]]s.",
+     "Kill 100 players in PvP via a [[Game Generator]].",
+     "Break 10,000 blocks.",
+     "Deliver 1,000 [[Mind-Ghost-In-A-Jar]]s.",
+     "Plant seeds that add up to 100,000 rarities.",
+     "Earn 50 [[Growtoken]]s.",
+     "Deliver 10 [[Super Squirt Gun Jetpack]]s.",
+     "Earn 20,000 XP.",
+     "Deliver 5 [[Soul Stone]]s.",
+     "Deliver 140,000 [[Gems]].",
+     "Break 200,000 rarity worth of blocks.",
+     "Defeat 100 villains.",
+     "Train 20 fishes.",
+     "Deliver 3 [[Celestial Lance]]s.",
+     "Collect 200,000 rarity worth of fruit from trees.",
+     "Deliver 5 [[Ring Of Shrinking]]s.",
+     "Deliver 3 [[Golden Talaria]]s.",
+     "Deliver 1 [[Summer Event Player Medal: Gold]], [[Winter Event Player Medal: Gold]], or [[Spring Event Player Medal: Gold]].",
+     "Deliver 3 [[Ancestral Totem of Wisdom]].",
+     "Deliver the [[Legendary Orb]]."
+    ]
+   }
+  ]
+ },
+ {
+  "id": "legend7",
+  "group": "Big quests",
+  "title": "Legendary: Quest For The Sky",
+  "sum": "20 steps for Legendary Dragon Knight's Wings",
+  "body": [
+   {
+    "p": "You need level 40 and a [[Legendary Wizard]] in the world. The orb of the last step comes from the parkour in LEGENDARYMOUNTAIN."
+   },
+   {
+    "steps": [
+     "Deliver 2,000 [[Obsidian]]s.",
+     "Kill 100 players in PvP via a [[Game Generator]].",
+     "Break 10,000 blocks.",
+     "Deliver 1,000 [[Knight Helmet]]s.",
+     "Plant seeds that add up to 100,000 rarities.",
+     "Earn 50 [[Growtoken]]s.",
+     "Deliver 10 [[Blanket Cape]]s.",
+     "Earn 20,000 XP.",
+     "Deliver 800 [[Blazing Electro Wings]].",
+     "Deliver 140,000 [[Gems]].",
+     "Break 200,000 rarity worth of blocks.",
+     "Complete 100 successful surgeries.",
+     "Train 10 fishes.",
+     "Deliver 10 [[Autumn Wings]].",
+     "Collect 200,000 rarity worth of fruit from trees.",
+     "Deliver 1 [[Golden Dragon Statue]] or 1 Neptune's Armor.",
+     "Deliver 5 [[Chaos Dragon]]s.",
+     "Deliver 1 [[Draconic Wings]].",
+     "Deliver 10 [[Dragon Knight's Chestplate]].",
+     "Deliver the [[Legendary Orb]]."
+    ]
+   }
+  ]
+ },
+ {
+  "id": "legend8",
+  "group": "Big quests",
+  "title": "Legendary: Quest Of The Owl",
+  "sum": "20 steps for Legendary Owl",
+  "body": [
+   {
+    "p": "You need level 40 and a [[Legendary Wizard]] in the world. The orb of the last step comes from the parkour in LEGENDARYMOUNTAIN."
+   },
+   {
+    "steps": [
+     "Deliver 2,000 [[Clouds Wallpaper]].",
+     "Kill 100 players in PvP via a [[Game Generator]].",
+     "Break 10,000 blocks.",
+     "Deliver 50 Owl Masks.",
+     "Plant seeds that add up to 100,000 rarities.",
+     "Earn 50 [[Growtoken]]s.",
+     "Deliver 50 Alaskan King Crab Crowns.",
+     "Earn 20,000 XP",
+     "Deliver 10 Sun Shooter Bows.",
+     "Deliver 100,000 [[Gems]].",
+     "Break 200,000 rarity worth of blocks.",
+     "Defeat 100 villains.",
+     "Train 10 fishes.",
+     "Deliver 1 Golden Silk Scarf or 1 Neptune's Weather Machine - Atlantis.",
+     "Collect 200,000 rarity worth of fruit from trees.",
+     "Deliver 2 [[Snow Leopard Tail]].",
+     "Deliver 3 Ultraviolet Aura.",
+     "Deliver 1 Lil Growpeep's Baaaa Blaster.",
+     "Deliver 1 Draconic Soul Aura.",
+     "Deliver the [[Legendary Orb]]."
+    ]
+   }
+  ]
+ },
+ {
+  "id": "legend9",
+  "group": "Big quests",
+  "title": "Legendary: Quest Of The Mech",
+  "sum": "20 steps for Legendary Destroyer",
+  "body": [
+   {
+    "p": "You need level 40 and a [[Legendary Wizard]] in the world. The orb of the last step comes from the parkour in LEGENDARYMOUNTAIN."
+   },
+   {
+    "steps": [
+     "Deliver 2,000 Dwarven Backgrounds.",
+     "Kill 100 players in PvP via a [[Game Generator]].",
+     "Break 10,000 blocks.",
+     "Deliver 150 Lost Startopian Helmets.",
+     "Plant seeds that add up to 100,000 rarities.",
+     "Earn 50 [[Growtoken]]s.",
+     "Deliver 15 Monster Trucks.",
+     "Earn 20,000 XP.",
+     "Deliver 10 Matrix Auras.",
+     "Deliver 100,000 [[Gems]].",
+     "Break 200,000 rarity worth of blocks.",
+     "Complete 100 Star Voyages.",
+     "Collect from 1,000 providers.",
+     "Deliver 3 [[Digger's Spade]].",
+     "Collect 200,000 rarity worth of fruit from trees.",
+     "Deliver 10 Ambu-Lances.",
+     "Deliver 5 Mining Mechs.",
+     "Deliver 1 Phoenix Armor.",
+     "Deliver 1 Volcanic Cape.",
+     "Deliver the [[Legendary Orb]]."
+    ]
+   }
+  ]
+ }
+]
